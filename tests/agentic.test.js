@@ -23,7 +23,7 @@ const good = {
   country: "Nigeria",
   role: "Researcher",
   institution: "University of Lagos",
-  track: "Live cohort",
+  track: "Live cohort + self-paced",
   automate: "RNA-seq differential expression",
   heardFrom: "LinkedIn",
   consent: true,
@@ -59,7 +59,7 @@ test("a good registration is saved under agentic-ai and alerts the team", async 
   assert.equal(row.email, "ada@example.org");
   assert.equal(row.organization, "University of Lagos");
   assert.equal(row.data.phone, "+234 800 000 0000");
-  assert.equal(row.data.track, "Live cohort");
+  assert.equal(row.data.track, "Live cohort + self-paced");
   assert.match(row.data.consent, /WhatsApp group/);
   assert.equal(alerts.length, 1);
   assert.match(alertText(alerts[0]), /Phone \/ WhatsApp: \+234/);

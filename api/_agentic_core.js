@@ -9,7 +9,8 @@ export const ALLOWED_ORIGINS = [
 ];
 
 export const ROLES = ["Student", "Researcher", "Clinician", "Industry professional", "Lecturer or educator", "Other"];
-export const TRACKS = ["Live cohort", "Self-paced", "Not sure yet"];
+// "Live cohort" is the earlier name of "Live cohort + self-paced", kept so an old open page still works
+export const TRACKS = ["Live cohort + self-paced", "Self-paced", "Not sure yet", "Live cohort"];
 const MAX = { short: 200, long: 2000 };
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 5;
