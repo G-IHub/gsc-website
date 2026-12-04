@@ -13,7 +13,7 @@ type Status = (typeof STATUSES)[number];
 type Enquiry = {
   id: number;
   created_at: string;
-  source: "contact" | "research-clinic" | "clinic" | "sequencing" | "bioinformatics" | "internship" | "young-researchers" | "fellowship";
+  source: "contact" | "research-clinic" | "clinic" | "sequencing" | "bioinformatics" | "internship" | "young-researchers" | "fellowship" | "agentic-ai";
   enquiry_type: string;
   name: string;
   organization: string;
@@ -45,6 +45,7 @@ const sourceLabel: Record<Enquiry["source"], string> = {
   internship: "Internship application",
   "young-researchers": "Young Researchers",
   fellowship: "Fellowship",
+  "agentic-ai": "Agentic AI masterclass",
 };
 
 const fieldLabels: [string, string][] = [
@@ -79,6 +80,11 @@ const fieldLabels: [string, string][] = [
   ["goals", "What they hope to achieve"],
   ["cvLink", "CV link"],
   ["linkedin", "LinkedIn"],
+  // Agentic AI masterclass registrations
+  ["role", "Role"],
+  ["institution", "Institution"],
+  ["track", "Track"],
+  ["automate", "What they want to automate"],
 ];
 
 type Result<T> = { ok: boolean; status: number; data: (T & { error?: string }) | null };
@@ -413,6 +419,7 @@ const Dashboard = ({ onSignedOut, onCreateProforma }: { onSignedOut: () => void;
           <option value="internship">Internship application</option>
           <option value="young-researchers">Young Researchers</option>
           <option value="fellowship">Fellowship</option>
+          <option value="agentic-ai">Agentic AI masterclass</option>
         </select>
       </div>
 
