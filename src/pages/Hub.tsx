@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ChartColumn, FolderOpen, House, KeyRound, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, FolderOpen, House, KeyRound, LogOut, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
 import { Btn, Field, inputClass } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me } from "../hub/hubApi";
 import Projects from "../hub/Projects";
@@ -127,9 +127,9 @@ const Hub = () => {
     <button
       onClick={() => setView(it.go!)}
       aria-current={section === it.key ? "page" : undefined}
-      className={`hub-nav w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-left whitespace-nowrap font-medium transition-colors ${section === it.key ? "bg-[#1e293b] text-white border-l-[3px] border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}
+      className={`hub-nav w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left whitespace-nowrap font-medium transition-colors ${section === it.key ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}
     >
-      {it.label}
+      <it.icon size={14} strokeWidth={1.8} aria-hidden="true" /> {it.label}
     </button>
   );
   const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
@@ -138,10 +138,13 @@ const Hub = () => {
     <div className="hub-root min-h-screen bg-[#FAFAF7]">
       <div className="hub-frame md:flex min-h-screen">
         {/* sidebar */}
-        <aside className="hub-side md:w-64 md:shrink-0 bg-[#0f172a] flex flex-col gap-6 p-4 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
-          <div className="flex flex-col gap-2.5">
-            <div className="bg-white rounded-xl px-3 py-2.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-[34px] w-auto" /></div>
-            <p className="text-[12px] font-semibold tracking-[1.5px] uppercase text-orange-400">Research hub · Staff</p>
+        <aside className="hub-side md:w-56 md:shrink-0 bg-[#0f172a] flex flex-col gap-4 p-3.5 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
+          <div className="flex items-center gap-2.5 px-1 pt-1">
+            <img src="/os-icon.png" alt="" className="w-[31.5px] h-[31.5px] object-contain" />
+            <div className="leading-tight">
+              <p className="text-[17.5px] font-bold text-white">Omicsboard</p>
+              <p className="text-[10.5px] text-slate-400">Research hub · Staff</p>
+            </div>
           </div>
           <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Hub">
             {main.map((it) => <NavItem key={it.key} it={it} />)}
@@ -149,19 +152,19 @@ const Hub = () => {
           </nav>
           <div className="md:mt-auto flex flex-col gap-3 border-t border-slate-800 pt-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 shrink-0 rounded-full bg-slate-800 text-orange-300 flex items-center justify-center text-[13px] font-semibold" aria-hidden="true">{initialsOf(me.user.name)}</span>
+              <span className="w-[31.5px] h-[31.5px] shrink-0 rounded-full bg-[#f97316] text-white flex items-center justify-center text-[10.5px] font-semibold" aria-hidden="true">{initialsOf(me.user.name)}</span>
               <div className="leading-tight min-w-0">
-                <p className="text-[13px] font-medium text-white truncate">{me.user.name}</p>
-                <p className="text-[12px] text-slate-400 truncate">{ROLE_LABEL[role] ?? role}</p>
+                <p className="text-[12px] font-medium text-white truncate">{me.user.name}</p>
+                <p className="text-[10.5px] text-slate-400 truncate">{ROLE_LABEL[role] ?? role}</p>
               </div>
             </div>
-            <button onClick={signOut} className="text-left text-[13px] text-slate-300 hover:text-white min-h-[24px]">Sign out</button>
+            <button onClick={signOut} className="hub-nav w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] rounded-[8.5px] text-left text-red-400 hover:bg-white/10 font-medium"><LogOut size={14} strokeWidth={1.8} aria-hidden="true" /> Sign out</button>
           </div>
         </aside>
 
         {/* main column */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <main className="hub-panel flex-1 bg-transparent px-4 md:px-8 py-6 md:py-7 min-w-0">
+          <main className="hub-panel flex-1 bg-transparent px-4 md:px-6 py-5 min-w-0">
             {view.name === "home" && <Home me={me} onOpen={(id, tab) => setView({ name: "project", id, tab })} onAll={() => setView({ name: "projects" })} onReports={() => setView({ name: "reports" })} onPeople={() => setView({ name: "people" })} onTeam={() => setView({ name: "team" })} />}
             {view.name === "projects" && <Projects me={me} onOpen={(id) => setView({ name: "project", id })} />}
             {view.name === "project" && <ProjectPage key={`${view.id}-${view.tab ?? ""}`} id={view.id} initialTab={view.tab} me={me} onHome={() => setView({ name: "home" })} onProjects={() => setView({ name: "projects" })} />}

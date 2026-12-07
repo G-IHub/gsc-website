@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, CreditCard, FileText, FolderOpen, KeyRound, LogOut, MessageSquare, Paperclip } from "lucide-react";
 import Reader, { DocList } from "../client/PortalDocs";
 import PortalIntake from "../client/PortalIntake";
 import MilestoneSignoff from "../client/MilestoneSignoff";
@@ -139,9 +139,9 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
     <div className="space-y-3">
       {showBack && <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-plum"><ArrowLeft size={14} /> All my projects</button>}
       <section className="relative overflow-hidden rounded-[18px] bg-white border border-black/10 p-5">
-        <a href="#cp-messages" className="absolute right-5 top-5 hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 rounded-[10px] border border-black/15 bg-white text-[13px] font-medium text-ink hover:bg-mist">Message your team</a>
+        <a href="#cp-messages" className="absolute right-5 top-5 hidden sm:inline-flex items-center justify-center min-h-[35px] px-[21px] rounded-[8.5px] border border-black/10 bg-[#fafaf7] shadow-sm text-[12px] font-medium text-ink hover:bg-mist">Message your team</a>
         <p className="relative text-[11px] text-magenta-dark font-semibold tracking-wide">{d.project.ref}</p>
-        <h1 className="relative !text-[22px] mt-1">{d.project.title}</h1>
+        <h1 className="relative !text-[21px] mt-1">{d.project.title}</h1>
         <p className="relative text-[12px] text-muted mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
         <div className="relative mt-4 max-w-md">
           <div className="flex justify-between text-[11px] text-muted"><span>{done} of {total} steps complete</span><span>{Math.round((done / total) * 100)}%</span></div>
@@ -258,32 +258,33 @@ const ClientPortal = () => {
   return (
     <div className="hub-root min-h-screen bg-[#FAFAF7]">
       <div className="md:flex min-h-screen">
-        <aside className="md:w-64 md:shrink-0 bg-[#0f172a] flex flex-col gap-6 p-4 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
-          <div className="flex flex-col gap-2.5">
-            <div className="bg-white rounded-xl px-3 py-2.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-[34px] w-auto" /></div>
-            <p className="text-[12px] font-semibold tracking-[1.5px] uppercase text-orange-400">Research</p>
+        <aside className="md:w-56 md:shrink-0 bg-[#0f172a] flex flex-col gap-4 p-3.5 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
+          <div className="flex items-center gap-2.5 px-1 pt-1">
+            <img src="/os-icon.png" alt="" className="w-[31.5px] h-[31.5px] object-contain" />
+            <div className="leading-tight">
+              <p className="text-[17.5px] font-bold text-white">Omicsboard</p>
+              <p className="text-[10.5px] text-slate-400">Research</p>
+            </div>
           </div>
           <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Portal">
-            <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#1e293b] text-white border-l-[3px] border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}>Projects</button>
-            <a href="#cp-documents" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Documents</a>
-            <a href="#cp-files" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Files</a>
-            <a href="#cp-payments" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Payments</a>
-            <a href="#cp-messages" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Messages</a>
+            <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><FolderOpen size={14} strokeWidth={1.8} aria-hidden="true" /> Projects</button>
+            <a href="#cp-documents" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><FileText size={14} strokeWidth={1.8} aria-hidden="true" /> Documents</a>
+            <a href="#cp-files" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><Paperclip size={14} strokeWidth={1.8} aria-hidden="true" /> Files</a>
+            <a href="#cp-payments" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><CreditCard size={14} strokeWidth={1.8} aria-hidden="true" /> Payments</a>
+            <a href="#cp-messages" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" /> Messages</a>
           </nav>
-          <div className="md:mt-auto flex flex-col gap-2.5 border-t border-slate-800 pt-4">
+          <div className="md:mt-auto flex flex-col gap-2 border-t border-slate-800 pt-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 shrink-0 rounded-full bg-slate-800 text-orange-300 flex items-center justify-center text-[13px] font-semibold" aria-hidden="true">{initials(me.name)}</span>
-              <div className="leading-tight min-w-0"><p className="text-[13px] font-medium text-white truncate">{me.name}</p><p className="text-[12px] text-slate-400 truncate">{me.organization || me.email}</p></div>
+              <span className="w-[31.5px] h-[31.5px] shrink-0 rounded-full bg-[#f97316] text-white flex items-center justify-center text-[10.5px] font-semibold" aria-hidden="true">{initials(me.name)}</span>
+              <div className="leading-tight min-w-0"><p className="text-[12px] font-medium text-white truncate">{me.name}</p><p className="text-[10.5px] text-slate-400 truncate">{me.organization || me.email}</p></div>
             </div>
-            <div className="flex gap-4 text-[13px]">
-              <button onClick={() => setPwOpen(true)} className="text-slate-300 hover:text-white min-h-[24px]">Password</button>
-              <button onClick={signOut} className="text-slate-300 hover:text-white min-h-[24px]">Sign out</button>
-            </div>
-            <p className="text-[12px] text-slate-400">Delivered with Genomac Services &amp; Consult</p>
+            <button onClick={() => setPwOpen(true)} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] rounded-[8.5px] text-left text-white/80 hover:text-white hover:bg-white/10 font-medium"><KeyRound size={14} strokeWidth={1.8} aria-hidden="true" /> Password</button>
+            <button onClick={signOut} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] rounded-[8.5px] text-left text-red-400 hover:bg-white/10 font-medium"><LogOut size={14} strokeWidth={1.8} aria-hidden="true" /> Sign out</button>
+            <p className="text-[10.5px] text-slate-400 px-1">Delivered with Genomac Services &amp; Consult</p>
           </div>
         </aside>
         <div className="flex-1 min-w-0 flex flex-col">
-        <main className="hub-panel flex-1 bg-transparent px-4 md:px-8 py-6 md:py-7">
+        <main className="hub-panel flex-1 bg-transparent px-4 md:px-6 py-5">
           {open !== null ? (
             <ProjectView id={open} onBack={() => setOpen(null)} showBack={(projects?.length ?? 0) > 1} />
           ) : (

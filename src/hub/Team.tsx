@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { Btn, Card, Field, smallInput } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me, type Project } from "./hubApi";
 import { SKILL_AREAS, inArea } from "./skillAreas";
-import { Pill } from "./bits";
+import { Pill, StatTile } from "./bits";
 
 type RaciRow = { id: number; section: string; name: string; cells: string[]; check: string };
 type Person = {
@@ -37,14 +37,7 @@ const Panel = ({ title, action, children, className = "" }: { title: string; act
     {children}
   </section>
 );
-const Tile = ({ label, value, note, dark }: { label: string; value: ReactNode; note: string; dark?: boolean }) => (
-  <div className={`relative overflow-hidden rounded-[14px] p-3 ${dark ? "bg-gradient-to-br from-plum via-plum-soft to-plum text-white" : "bg-white text-ink"}`}>
-    {dark && <svg className="absolute -right-12 -bottom-16 opacity-20" width="200" height="200" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>}
-    <p className="relative text-[12px]">{label}</p>
-    <p className="relative mt-1.5 text-[22px] leading-none font-medium tracking-tight">{value}</p>
-    <p className={`relative mt-1.5 text-[10px] ${dark ? "text-white/80" : "text-muted"}`}>{note}</p>
-  </div>
-);
+const Tile = ({ label, value, note }: { label: string; value: ReactNode; note: string; dark?: boolean }) => <StatTile label={label} value={value} note={note} />;
 const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
 const tags = (s: string) => s.split(/[,;]/).map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -187,7 +180,7 @@ const Directory = ({ d, me }: { d: Data; me: Me }) => {
             return (
               <li key={p.user_id} className="rounded-xl border border-gray-100 p-3">
                 <div className="flex items-start gap-2.5">
-                  <span className="w-8 h-8 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(p.name)}</span>
+                  <span className="w-8 h-8 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(p.name)}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-[12px] text-ink font-medium truncate">{p.name}</p>
                     <p className="text-[10.5px] text-muted truncate">{ROLE_LABEL[p.role]}{p.unit ? ` · ${p.unit}` : ""}</p>

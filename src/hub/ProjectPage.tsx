@@ -80,7 +80,7 @@ const ProjectPage = ({ id, me, onHome, onProjects, initialTab = "overview" }: { 
       {/* header card: title, one quiet line, the team, one action */}
       <section className="bg-white rounded-[16px] px-4 py-3.5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="!text-[20px] leading-tight">{p.title} <span className="text-[12px] text-muted font-normal">· {p.ref}</span></h1>
+          <h1 className="!text-[21px] leading-tight">{p.title} <span className="text-[12px] text-muted font-normal">· {p.ref}</span></h1>
           <p className="text-[12px] text-muted mt-1">
             {p.client && <span title={p.client.contact || undefined}>Client: {p.client.name || "not set"} · </span>}
             {p.unit && <>Unit: {p.unit} · </>}
