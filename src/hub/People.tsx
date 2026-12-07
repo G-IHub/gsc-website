@@ -2,18 +2,12 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Copy, Plus, Search } from "lucide-react";
 import { Btn, Field, smallInput } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type HubUser, type Me } from "./hubApi";
+import { StatTile } from "./bits";
 
 // Management only: the staff list, adding people, changing roles, switching accounts on and off
 
 const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
-const Tile = ({ label, value, note, dark }: { label: string; value: number | string; note: string; dark?: boolean }) => (
-  <div className={`relative overflow-hidden rounded-[14px] p-3 ${dark ? "bg-gradient-to-br from-plum via-plum-soft to-plum text-white" : "bg-white text-ink"}`}>
-    {dark && <svg className="absolute -right-12 -bottom-16 opacity-20" width="200" height="200" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>}
-    <p className="relative text-[12px]">{label}</p>
-    <p className="relative mt-1.5 text-[22px] leading-none font-medium tracking-tight">{value}</p>
-    <p className={`relative mt-1.5 text-[10px] truncate ${dark ? "text-white/80" : "text-muted"}`}>{note}</p>
-  </div>
-);
+const Tile = ({ label, value, note }: { label: string; value: number | string; note: string; dark?: boolean }) => <StatTile label={label} value={value} note={note} />;
 
 const People = ({ me }: { me: Me }) => {
   const [users, setUsers] = useState<HubUser[] | null>(null);
@@ -139,7 +133,7 @@ const People = ({ me }: { me: Me }) => {
                   <tr key={u.id} className={u.active ? "" : "opacity-60"}>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(u.name)}</span>
+                        <span className="w-8 h-8 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(u.name)}</span>
                         <div className="min-w-0"><p className="text-ink font-medium truncate">{u.name}{u.id === me.user.id && <span className="ml-1.5 text-[10px] text-muted">(you)</span>}</p><p className="text-[10.5px] text-muted truncate">{u.email}</p></div>
                       </div>
                     </td>

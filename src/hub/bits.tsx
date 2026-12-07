@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import type { Project } from "./hubApi";
 
 // Small shared pieces for the hub screens: pills, initials, dates, and what needs attention
@@ -35,13 +36,25 @@ export const Avatar = ({ name }: { name: string }) => (
   </span>
 );
 
-export const StatTile = ({ label, value, note }: { label: string; value: ReactNode; note?: string }) => (
-  <div className="bg-white border border-gray-200/80 rounded-3xl p-5">
-    <p className="text-xs text-muted">{label}</p>
-    <p className="font-journal text-3xl text-plum mt-1.5">{value}</p>
-    {note && <p className="text-xs text-muted mt-1">{note}</p>}
-  </div>
-);
+// The Omicsboard stat tile: an orange icon square, the number, then the label
+export const StatTile = ({ label, value, note, icon: Icon, warn, onClick }: { label: string; value: ReactNode; note?: string; icon?: LucideIcon; warn?: boolean; onClick?: () => void }) => {
+  const body = (
+    <div className="flex items-center gap-3.5">
+      {Icon && (
+        <span className={`w-[35px] h-[35px] shrink-0 rounded-[10.5px] flex items-center justify-center ${warn ? "bg-red-100 text-red-600" : "bg-orange-100 text-orange-500"}`}>
+          <Icon size={16} aria-hidden="true" />
+        </span>
+      )}
+      <div className="min-w-0 text-left">
+        <p className="text-[21px] leading-tight font-semibold text-ink">{value}</p>
+        <p className="text-[12px] text-muted">{label}</p>
+        {note && <p className="text-[10.5px] text-muted mt-0.5 truncate">{note}</p>}
+      </div>
+    </div>
+  );
+  const cls = "block w-full rounded-[14.5px] border border-black/10 bg-white px-[21px] py-[17.5px]";
+  return onClick ? <button onClick={onClick} aria-label={`Open ${label}`} className={cls}>{body}</button> : <div className={cls}>{body}</div>;
+};
 
 export const ViewingAs = ({ label }: { label: string }) => (
   <span className="inline-block rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-xs font-medium">Viewing as: {label}</span>

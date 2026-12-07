@@ -262,7 +262,7 @@ const Tasks = ({ projectId, members, onActivity }: { projectId: number; members:
               <div className="text-[10.5px] text-muted">{t.milestone ? `Milestone ${t.milestone}` : "No milestone"}</div>
             </div>
             {t.due && <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] ${t.done ? "bg-gray-100 text-muted" : "bg-amber-50 text-amber-800"}`}>{day(t.due)}</span>}
-            <span title={t.assignee ?? "Not assigned"} className="shrink-0 w-6 h-6 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[9px] font-semibold">{(t.assignee ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}</span>
+            <span title={t.assignee ?? "Not assigned"} className="shrink-0 w-6 h-6 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[9px] font-semibold">{(t.assignee ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}</span>
             {t.canDelete && <button className="text-[10.5px] text-muted hover:text-red-600" onClick={() => send("task-delete", { id: t.id })}>Remove</button>}
           </li>
         ))}

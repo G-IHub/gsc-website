@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Plus, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { Btn, Card, Field, smallInput } from "../admin/ui";
 import { errorText, hub, type Me } from "./hubApi";
 import { Pill, StatTile } from "./bits";
@@ -19,14 +19,7 @@ const RAG: Record<string, [string, string]> = { green: ["Green", "bg-lime text-p
 const fmt = (n: number) => `₦${n.toLocaleString()}`;
 const short = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-const Stat = ({ label, value, note, dark }: { label: string; value: ReactNode; note?: string; dark?: boolean }) => (
-  <div className={`relative overflow-hidden rounded-[14px] p-3 ${dark ? "bg-gradient-to-br from-plum via-plum-soft to-plum text-white" : "bg-white text-ink"}`}>
-    {dark && <svg className="absolute -right-12 -bottom-16 opacity-20" width="200" height="200" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>}
-    <p className="relative text-[12px]">{label}</p>
-    <p className="relative mt-1.5 text-[22px] leading-none font-medium tracking-tight">{value}</p>
-    {note && <p className={`relative mt-1.5 text-[10px] flex items-center gap-1 ${dark ? "text-white/80" : "text-muted"}`}><TrendingUp size={11} aria-hidden="true" /> {note}</p>}
-  </div>
-);
+const Stat = ({ label, value, note }: { label: string; value: ReactNode; note?: string; dark?: boolean }) => <StatTile label={label} value={value} note={note} />;
 const Panel = ({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) => (
   <section className={`bg-white rounded-[14px] p-3.5 ${className}`}>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -211,7 +204,7 @@ const Reports = ({ me }: { me: Me }) => {
               {s.revenue.weeks.map((x, i) => (
                 <div key={x.week_ending} className="flex-1 h-full flex flex-col items-center justify-end">
                   {x.amount > 0 && i === top && <span className="mb-1 rounded-md border border-lime bg-white px-1.5 py-0.5 text-[10px] text-plum">₦{Math.round(x.amount / 1000)}k</span>}
-                  <div title={fmt(x.amount)} className={`w-full max-w-9 rounded-full ${x.amount > 0 ? "bg-gradient-to-b from-plum-soft to-plum" : "hub-hatch"}`}
+                  <div title={fmt(x.amount)} className={`w-full rounded-t-md ${x.amount > 0 ? (i === top ? "bg-[#f97316]" : "bg-[#fdba74]") : "hub-hatch"}`}
                     style={{ height: x.amount > 0 ? `${Math.max((x.amount / maxRev) * 100, 30)}%` : "50%" }} />
                   <span className="mt-1 text-[10px] text-muted">{short(x.week_ending)}</span>
                 </div>

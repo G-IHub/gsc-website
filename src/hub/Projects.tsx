@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
 import { Btn, Card, Field, inputClass, smallInput } from "../admin/ui";
 import { errorText, hub, type Me, type Project } from "./hubApi";
-import { HEALTH_LABEL, HEALTH_STYLE, PAY_LABEL, PAY_STYLE, Pill } from "./bits";
+import { HEALTH_LABEL, HEALTH_STYLE, PAY_LABEL, PAY_STYLE, Pill, StatTile } from "./bits";
 
 type Money = { fee: number; paid: number; currency: string };
 
@@ -102,14 +102,7 @@ const daysTo = (iso: string | null) => {
 };
 const dueText = (d: number | null) => (d === null ? "No target date" : d < 0 ? `${-d} ${-d === 1 ? "day" : "days"} late` : d === 0 ? "Due today" : `${d} ${d === 1 ? "day" : "days"} left`);
 
-const Tile = ({ label, value, note, dark }: { label: string; value: number | string; note: string; dark?: boolean }) => (
-  <div className={`relative overflow-hidden rounded-[14px] p-3 ${dark ? "bg-gradient-to-br from-plum via-plum-soft to-plum text-white" : "bg-white text-ink"}`}>
-    {dark && <svg className="absolute -right-12 -bottom-16 opacity-20" width="200" height="200" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>}
-    <p className="relative text-[12px]">{label}</p>
-    <p className="relative mt-1.5 text-[22px] leading-none font-medium tracking-tight">{value}</p>
-    <p className={`relative mt-1.5 text-[10px] ${dark ? "text-white/80" : "text-muted"}`}>{note}</p>
-  </div>
-);
+const Tile = ({ label, value, note }: { label: string; value: number | string; note: string; dark?: boolean }) => <StatTile label={label} value={value} note={note} />;
 
 const Projects = ({ me, onOpen }: { me: Me; onOpen: (id: number) => void }) => {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -207,7 +200,7 @@ const Projects = ({ me, onOpen }: { me: Me; onOpen: (id: number) => void }) => {
                 </div>
                 <div className="flex items-center justify-between gap-2 mt-3">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    {p.lead ? <span className="w-6 h-6 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[9px] font-semibold shrink-0" aria-hidden="true">{initialsOf(p.lead)}</span> : null}
+                    {p.lead ? <span className="w-6 h-6 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[9px] font-semibold shrink-0" aria-hidden="true">{initialsOf(p.lead)}</span> : null}
                     <span className="text-[11px] text-muted truncate">{p.lead ? `Lead: ${p.lead}` : "No lead yet"}</span>
                   </span>
                   {p.payment_status && <Pill cls={PAY_STYLE[p.payment_status]}>{PAY_LABEL[p.payment_status]}</Pill>}

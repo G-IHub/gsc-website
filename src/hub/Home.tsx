@@ -5,7 +5,7 @@ type Lite = { kpis: KpiLite[]; met: number; monthReceived?: number };
 const REPORT_ROLES = ["management", "finance", "director", "lead"];
 
 type MyTask = { id: number; project_id: number; ref: string; text: string; due: string | null; milestone: number | null };
-import { Plus } from "lucide-react";
+import { Banknote, CircleCheck, Clock, FolderOpen, Plus, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Card } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me, type Project } from "./hubApi";
 import { HEALTH_LABEL, HEALTH_STYLE, Pill, StatTile, ViewingAs, attentionFor, daysLeft, daysText } from "./bits";
@@ -152,17 +152,10 @@ const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // One number card. The first one on the page is the dark gradient card, the rest are white.
-const Stat = ({ label, value, note, warn, onClick }: { label: string; value: ReactNode; note?: string; warn?: boolean; onClick?: () => void }) => {
-  const body = (
-    <>
-      <p className={`text-[12px] ${warn ? "text-[#7c2d12]" : "text-muted"}`}>{label}</p>
-      <p className="mt-1 text-[32px] leading-[1.1] font-semibold">{value}</p>
-      {note && <p className={`mt-1 text-[12px] ${warn ? "text-[#7c2d12]" : "text-muted"}`}>{note}</p>}
-    </>
-  );
-  const cls = `block w-full text-left rounded-[14px] border px-5 py-[18px] ${warn ? "bg-[#fff7ed] border-[#fed7aa]" : "bg-white border-black/10"}`;
-  return onClick ? <button onClick={onClick} aria-label={`Open ${label}`} className={cls}>{body}</button> : <div className={cls}>{body}</div>;
-};
+const STAT_ICON: Record<string, LucideIcon> = { "Active projects": FolderOpen, "Closed projects": CircleCheck, "Needs attention": TriangleAlert, "Revenue this month": Banknote, "Due within 14 days": Clock };
+const Stat = ({ label, value, note, warn, onClick }: { label: string; value: ReactNode; note?: string; warn?: boolean; onClick?: () => void }) => (
+  <StatTile label={label} value={value} note={note} warn={warn} onClick={onClick} icon={STAT_ICON[label]} />
+);
 
 // Milestones completed on each day of this week, as rounded bars (empty days drawn hatched, as in the design)
 const WeekChart = ({ counts }: { counts: number[] }) => {
@@ -225,8 +218,8 @@ const Portfolio = ({ me, projects, onOpen, onAll, onReports, onPeople, onTeam }:
           <p className="text-[12px] text-muted mt-0.5">Plan, track and deliver your research projects with ease.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {me.user.role === "management" && <button onClick={onAll} className="inline-flex items-center gap-1.5 rounded-full bg-plum hover:bg-plum-soft text-white px-[18px] min-h-[44px] text-[13px] font-semibold"><Plus size={14} /> New project</button>}
-          {lite && <button onClick={onReports} className="rounded-full border border-black/15 bg-white text-ink px-[18px] min-h-[44px] text-[13px] font-medium hover:bg-mist">Reports and KPIs</button>}
+          {me.user.role === "management" && <button onClick={onAll} className="inline-flex items-center gap-1.5 rounded-full bg-plum hover:bg-plum-soft text-white px-[21px] min-h-[35px] text-[12px] font-medium shadow-sm"><Plus size={14} /> New project</button>}
+          {lite && <button onClick={onReports} className="rounded-full border border-black/10 bg-[#fafaf7] text-ink px-[21px] min-h-[35px] text-[12px] font-medium shadow-sm hover:bg-white">Reports and KPIs</button>}
         </div>
       </div>
 
