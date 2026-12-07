@@ -11,7 +11,6 @@ import Clearance from "./Clearance";
 import Payments from "./Payments";
 import ChangeLog from "./ChangeLog";
 import QaChecklist from "./QaChecklist";
-import ClientTab from "./ClientTab";
 import ClientDocs from "./ClientDocs";
 import ClientFiles from "./ClientFiles";
 import { phasesOf } from "./phases";
@@ -180,7 +179,7 @@ const ProjectRoom = ({ id, me, onProjects, initialOpenUpdate = false }: { id: nu
     ["details", "Stage, health and dates"],
     ["milestones", "All 14 steps"],
     ["updates", "Weekly updates"],
-    ...(inRoom ? ([["client", "Client sign-in"], ["qa", "QA checklist"]] as [string, string][]) : []),
+    ...(inRoom ? ([["qa", "QA checklist"]] as [string, string][]) : []),
     ["people", "People and access"],
     ...(moneyRole ? ([["clearance", "Clearance"]] as [string, string][]) : []),
     ["history", "Change history"],
@@ -251,7 +250,6 @@ const ProjectRoom = ({ id, me, onProjects, initialOpenUpdate = false }: { id: nu
             ) : <Card title="Stage, health and dates"><p className="text-sm text-muted">Your lead or management updates these.</p></Card>)}
             {tool === "milestones" && (miles.length > 0 ? <Milestones projectId={p.id} rows={miles} onChanged={load} /> : <p className="text-[12px] text-muted">No steps yet.</p>)}
             {tool === "updates" && <div id="weekly-updates"><Updates projectId={p.id} onChanged={load} openSignal={openUpdate} /></div>}
-            {tool === "client" && inRoom && <ClientTab projectId={p.id} part="access" />}
             {tool === "qa" && inRoom && <QaChecklist projectId={p.id} onChanged={load} />}
             {tool === "people" && <ProjectAccess projectId={p.id} members={d.members} people={people} canManage={d.canManageMembers} isManagement={role === "management"} onChanged={load} />}
             {tool === "clearance" && moneyRole && (

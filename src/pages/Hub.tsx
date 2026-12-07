@@ -11,11 +11,12 @@ import ProjectRoom from "../hub/ProjectRoom";
 import People from "../hub/People";
 import AccessLog from "../hub/AccessLog";
 import Account from "../hub/Account";
+import ClientAccess from "../hub/ClientAccess";
 
 // Genomac Research Hub: private, staff only. Not linked anywhere on the site and kept out of search results.
 // Every call goes to /api/hub, which decides what each person may see; this page only shows what comes back.
 
-type View = { name: "home" | "projects" | "admin" | "library" | "reports" | "team" | "people" | "log" | "account" } | { name: "project"; id: number; tab?: string };
+type View = { name: "home" | "projects" | "admin" | "clients" | "library" | "reports" | "team" | "people" | "log" | "account" } | { name: "project"; id: number; tab?: string };
 
 const SignIn = ({ onDone }: { onDone: () => void }) => {
   const [email, setEmail] = useState("");
@@ -113,9 +114,10 @@ const Hub = () => {
     ...(isMgmt ? ([{ key: "people", label: "People", icon: UserCog, go: { name: "people" } }] as Item[]) : []),
     { key: "account", label: "My account", icon: KeyRound, go: { name: "account" } },
   ];
-  const inAdmin = ["admin", "home", "library", "reports", "team", "log"].includes(section);
+  const inAdmin = ["admin", "clients", "home", "library", "reports", "team", "log"].includes(section);
   const adminCards: { label: string; note: string; icon: LucideIcon; go: View; show: boolean }[] = [
     { label: "Dashboard", note: "Portfolio overview and what needs attention", icon: House, go: { name: "home" }, show: true },
+    { label: "Client access", note: "Invite a client and manage their sign-in", icon: KeyRound, go: { name: "clients" }, show: !limited },
     { label: "Reports and KPIs", note: "Delivery, money and quality figures", icon: ChartColumn, go: { name: "reports" }, show: !limited },
     { label: "Resource library", note: "Templates, guides and shared documents", icon: BookOpen, go: { name: "library" }, show: true },
     { label: "Team", note: "Who is on which project", icon: Users, go: { name: "team" }, show: !limited },
@@ -176,6 +178,7 @@ const Hub = () => {
                 </div>
               </div>
             )}
+            {view.name === "clients" && !limited && <ClientAccess />}
             {view.name === "home" && <Home me={me} onOpen={(id, tab) => setView({ name: "project", id, tab })} onAll={() => setView({ name: "projects" })} onReports={() => setView({ name: "reports" })} onPeople={() => setView({ name: "people" })} onTeam={() => setView({ name: "team" })} />}
             {view.name === "projects" && <ProjectList me={me} onOpen={(id) => setView({ name: "project", id })} />}
             {view.name === "project" && <ProjectRoom key={`${view.id}-${view.tab ?? ""}`} id={view.id} me={me} onProjects={() => setView({ name: "projects" })} initialOpenUpdate={view.tab === "updates"} />}
