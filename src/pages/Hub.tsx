@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ChartColumn, FolderOpen, House, KeyRound, LogOut, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, FolderOpen, House, KeyRound, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
 import { Btn, Field, inputClass } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me } from "../hub/hubApi";
 import Projects from "../hub/Projects";
@@ -127,57 +127,41 @@ const Hub = () => {
     <button
       onClick={() => setView(it.go!)}
       aria-current={section === it.key ? "page" : undefined}
-      className={`hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap transition-colors ${section === it.key ? "bg-white/10 text-white font-medium border-l-2 border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}
+      className={`hub-nav w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-left whitespace-nowrap font-medium transition-colors ${section === it.key ? "bg-[#1e293b] text-white border-l-[3px] border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}
     >
-      <it.icon size={14} strokeWidth={section === it.key ? 2.4 : 1.8} aria-hidden="true" /> {it.label}
+      {it.label}
     </button>
   );
   const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
   return (
-    <div className="hub-root min-h-screen bg-[#FAFAF7] p-0 md:p-3">
-      <div className="hub-frame md:rounded-[28px] bg-[#FAFAF7] md:p-3 md:flex gap-3 min-h-screen md:min-h-[calc(100vh-24px)]">
+    <div className="hub-root min-h-screen bg-[#FAFAF7]">
+      <div className="hub-frame md:flex min-h-screen">
         {/* sidebar */}
-        <aside className="hub-side md:w-44 md:shrink-0 bg-[#0f172a] md:rounded-[22px] flex flex-col md:sticky md:top-6 md:self-start md:h-[calc(100vh-48px)] md:overflow-y-auto">
-          <div className="px-3 pt-3 pb-0.5 flex items-center gap-2">
-            <div className="w-full">
-              <div className="bg-white rounded-xl px-2.5 py-2"><img src="/os-wordmark.png" alt="Omicsboard" className="h-6 w-auto" /></div>
-              <p className="mt-2 text-[9px] font-semibold tracking-widest uppercase text-orange-300">Research hub · staff only</p>
-            </div>
+        <aside className="hub-side md:w-64 md:shrink-0 bg-[#0f172a] flex flex-col gap-6 p-4 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
+          <div className="flex flex-col gap-2.5">
+            <div className="bg-white rounded-xl px-3 py-2.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-[34px] w-auto" /></div>
+            <p className="text-[12px] font-semibold tracking-[1.5px] uppercase text-orange-400">Research hub · Staff</p>
           </div>
-          <nav className="px-2 flex md:flex-col gap-0.5 overflow-x-auto md:overflow-visible pb-2 md:pb-0" aria-label="Hub">
-            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-slate-400">MENU</p>
+          <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Hub">
             {main.map((it) => <NavItem key={it.key} it={it} />)}
-            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-slate-400">GENERAL</p>
             {admin.map((it) => <NavItem key={it.key} it={it} />)}
-            <button onClick={signOut} className="hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/5">
-              <LogOut size={14} strokeWidth={1.8} aria-hidden="true" /> Sign out
-            </button>
           </nav>
-          <div className="hub-promo hidden md:block mt-auto p-2">
-            <div className="relative overflow-hidden rounded-[14px] bg-gradient-to-br from-plum via-plum-soft to-plum p-3 text-white">
-              <svg className="absolute -right-10 -top-6 opacity-25" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="100" cy="100" r="45" fill="none" stroke="#b241b7" strokeWidth="1.5"/><circle cx="100" cy="100" r="95" fill="none" stroke="#fff" strokeWidth="1"/></svg>
-              <BookOpen size={13} className="text-lime" aria-hidden="true" />
-              <p className="mt-1.5 text-[11px] font-semibold leading-snug">Resource library</p>
-              <p className="text-[9px] text-white/70 mt-0.5 leading-snug">Templates, guides and prompts.</p>
-              <button onClick={() => setView({ name: "library" })} className="relative mt-2 w-full rounded-md bg-white text-plum py-1 text-[10px] font-semibold hover:bg-lime transition-colors">Open library</button>
+          <div className="md:mt-auto flex flex-col gap-3 border-t border-slate-800 pt-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 shrink-0 rounded-full bg-slate-800 text-orange-300 flex items-center justify-center text-[13px] font-semibold" aria-hidden="true">{initialsOf(me.user.name)}</span>
+              <div className="leading-tight min-w-0">
+                <p className="text-[13px] font-medium text-white truncate">{me.user.name}</p>
+                <p className="text-[12px] text-slate-400 truncate">{ROLE_LABEL[role] ?? role}</p>
+              </div>
             </div>
+            <button onClick={signOut} className="text-left text-[13px] text-slate-300 hover:text-white min-h-[24px]">Sign out</button>
           </div>
         </aside>
 
         {/* main column */}
-        <div className="flex-1 min-w-0 flex flex-col gap-3 p-2 md:p-0">
-          <header className="bg-white border border-black/10 rounded-[14px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">{initialsOf(me.user.name)}</span>
-              <div className="leading-tight">
-                <p className="text-[12px] text-ink font-medium">{me.user.name}</p>
-                <p className="text-[10px] text-muted">{me.user.email} · {ROLE_LABEL[role] ?? role}</p>
-              </div>
-            </div>
-            <span className="hidden sm:inline-flex rounded-full bg-white px-2.5 py-0.5 text-[10px] text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>
-          </header>
-          <main className="hub-panel flex-1 bg-transparent rounded-[18px] px-3 md:px-4 py-3 md:py-4 min-w-0">
+        <div className="flex-1 min-w-0 flex flex-col">
+          <main className="hub-panel flex-1 bg-transparent px-4 md:px-8 py-6 md:py-7 min-w-0">
             {view.name === "home" && <Home me={me} onOpen={(id, tab) => setView({ name: "project", id, tab })} onAll={() => setView({ name: "projects" })} onReports={() => setView({ name: "reports" })} onPeople={() => setView({ name: "people" })} onTeam={() => setView({ name: "team" })} />}
             {view.name === "projects" && <Projects me={me} onOpen={(id) => setView({ name: "project", id })} />}
             {view.name === "project" && <ProjectPage key={`${view.id}-${view.tab ?? ""}`} id={view.id} initialTab={view.tab} me={me} onHome={() => setView({ name: "home" })} onProjects={() => setView({ name: "projects" })} />}

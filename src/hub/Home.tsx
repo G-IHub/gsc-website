@@ -5,7 +5,7 @@ type Lite = { kpis: KpiLite[]; met: number; monthReceived?: number };
 const REPORT_ROLES = ["management", "finance", "director", "lead"];
 
 type MyTask = { id: number; project_id: number; ref: string; text: string; due: string | null; milestone: number | null };
-import { ArrowUpRight, Plus, TrendingUp } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Card } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me, type Project } from "./hubApi";
 import { HEALTH_LABEL, HEALTH_STYLE, Pill, StatTile, ViewingAs, attentionFor, daysLeft, daysText } from "./bits";
@@ -152,21 +152,17 @@ const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // One number card. The first one on the page is the dark gradient card, the rest are white.
-const Stat = ({ label, value, note, dark, onClick }: { label: string; value: ReactNode; note?: string; dark?: boolean; onClick?: () => void }) => (
-  <div className={`relative overflow-hidden rounded-[14px] p-3 ${dark ? "bg-gradient-to-br from-plum via-plum-soft to-plum text-white" : "bg-white text-ink"}`}>
-    {dark && <svg className="absolute -right-12 -bottom-16 opacity-20" width="220" height="220" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>}
-    <div className="relative flex items-start justify-between gap-2">
-      <p className={`text-[12px] ${dark ? "text-white" : "text-ink"}`}>{label}</p>
-      {onClick && (
-        <button onClick={onClick} aria-label={`Open ${label}`} className={`w-6 h-6 rounded-full flex items-center justify-center ${dark ? "bg-white text-plum" : "border border-gray-300 text-ink hover:bg-mist"}`}>
-          <ArrowUpRight size={12} />
-        </button>
-      )}
-    </div>
-    <p className="relative mt-1.5 text-[22px] leading-none font-medium tracking-tight">{value}</p>
-    {note && <p className={`relative mt-1.5 text-[10px] flex items-center gap-1.5 ${dark ? "text-white/80" : "text-muted"}`}><TrendingUp size={11} aria-hidden="true" /> {note}</p>}
-  </div>
-);
+const Stat = ({ label, value, note, warn, onClick }: { label: string; value: ReactNode; note?: string; warn?: boolean; onClick?: () => void }) => {
+  const body = (
+    <>
+      <p className={`text-[12px] ${warn ? "text-[#7c2d12]" : "text-muted"}`}>{label}</p>
+      <p className="mt-1 text-[32px] leading-[1.1] font-semibold">{value}</p>
+      {note && <p className={`mt-1 text-[12px] ${warn ? "text-[#7c2d12]" : "text-muted"}`}>{note}</p>}
+    </>
+  );
+  const cls = `block w-full text-left rounded-[14px] border px-5 py-[18px] ${warn ? "bg-[#fff7ed] border-[#fed7aa]" : "bg-white border-black/10"}`;
+  return onClick ? <button onClick={onClick} aria-label={`Open ${label}`} className={cls}>{body}</button> : <div className={cls}>{body}</div>;
+};
 
 // Milestones completed on each day of this week, as rounded bars (empty days drawn hatched, as in the design)
 const WeekChart = ({ counts }: { counts: number[] }) => {
@@ -174,13 +170,13 @@ const WeekChart = ({ counts }: { counts: number[] }) => {
   const top = counts.indexOf(Math.max(...counts));
   const today = (new Date().getDay() + 6) % 7;
   return (
-    <div className="flex items-end justify-between gap-2 sm:gap-3 h-28 pt-5">
+    <div className="flex items-end justify-between gap-2 sm:gap-3.5 h-[170px] pt-5">
       {counts.map((c, i) => (
         <div key={DAYS[i]} className="flex-1 h-full flex flex-col items-center justify-end">
           {c > 0 && i === top && <span className="mb-1.5 rounded-md border border-lime bg-white px-1.5 py-0.5 text-[10px] text-plum">{c} done</span>}
           <div
             title={`${DAYS[i]}: ${c} milestone${c === 1 ? "" : "s"} done`}
-            className={`w-full max-w-8 rounded-full ${c > 0 ? "bg-gradient-to-b from-plum-soft to-plum" : "hub-hatch"}`}
+            className={`w-full rounded-t-md ${c > 0 ? (i === top ? "bg-[#f97316]" : "bg-[#fdba74]") : "hub-hatch"}`}
             style={{ height: c > 0 ? `${Math.max((c / max) * 100, 35)}%` : "55%" }}
           />
           <span className={`mt-1 text-[10px] ${i === today ? "text-plum font-medium" : "text-muted"}`}>{DAYS[i]}</span>
@@ -229,15 +225,15 @@ const Portfolio = ({ me, projects, onOpen, onAll, onReports, onPeople, onTeam }:
           <p className="text-[12px] text-muted mt-0.5">Plan, track and deliver your research projects with ease.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {me.user.role === "management" && <button onClick={onAll} className="inline-flex items-center gap-1 rounded-full bg-plum hover:bg-plum-soft text-white px-3 py-1 text-[11px]"><Plus size={12} /> New project</button>}
-          {lite && <button onClick={onReports} className="rounded-full border border-plum text-plum px-3 py-1 text-[11px] hover:bg-white">Reports and KPIs</button>}
+          {me.user.role === "management" && <button onClick={onAll} className="inline-flex items-center gap-1.5 rounded-full bg-plum hover:bg-plum-soft text-white px-[18px] min-h-[44px] text-[13px] font-semibold"><Plus size={14} /> New project</button>}
+          {lite && <button onClick={onReports} className="rounded-full border border-black/15 bg-white text-ink px-[18px] min-h-[44px] text-[13px] font-medium hover:bg-mist">Reports and KPIs</button>}
         </div>
       </div>
 
       <div className="grid gap-2.5 grid-cols-2 lg:grid-cols-4">
-        <Stat dark label="Active projects" value={open} note={`${onTrack} on track`} onClick={onAll} />
+        <Stat label="Active projects" value={open} note={`${onTrack} on track`} onClick={onAll} />
         <Stat label="Closed projects" value={closed} note="Close-out form done" onClick={onAll} />
-        <Stat label="Needs attention" value={attention.length} note="Late, due soon, payment, reports" />
+        <Stat warn label="Needs attention" value={attention.length} note="Late, due soon, payment, reports" />
         {money ? (
           <Stat label="Revenue this month" value={lite?.monthReceived !== undefined ? `₦${Math.round(lite.monthReceived / 1000)}k` : "…"} note="From the payment schedules" onClick={onReports} />
         ) : (
@@ -260,7 +256,7 @@ const Portfolio = ({ me, projects, onOpen, onAll, onReports, onPeople, onTeam }:
                 <h2 className="text-[13px] text-ink">Team collaboration</h2>
                 <div className="flex gap-2">
                   <button onClick={onTeam} className="rounded-full border border-gray-300 px-3.5 py-1.5 text-xs text-ink hover:bg-mist">View team</button>
-                  {me.user.role === "management" && <button onClick={onPeople} className="inline-flex items-center gap-1 rounded-full border border-plum px-3.5 py-1.5 text-xs text-plum hover:bg-mist"><Plus size={13} /> Add member</button>}
+                  {me.user.role === "management" && <button onClick={onPeople} className="inline-flex items-center gap-1 rounded-full border border-black/15 px-3.5 py-1.5 text-xs text-ink hover:bg-mist"><Plus size={13} /> Add member</button>}
                 </div>
               </div>
               {team.length === 0 && <p className="text-sm text-muted">No staff yet.</p>}
@@ -269,7 +265,7 @@ const Portfolio = ({ me, projects, onOpen, onAll, onReports, onPeople, onTeam }:
                   const [label, cls] = statusOf(t);
                   return (
                     <li key={t.user_id} className="py-1.5 flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(t.name)}</span>
+                      <span className="w-9 h-9 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold shrink-0" aria-hidden="true">{initialsOf(t.name)}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] text-ink">{t.name}</p>
                         <p className="text-[10px] text-muted truncate">{ROLE_LABEL[t.role]}{t.filled ? ` — ${t.skills.split(",").slice(0, 3).join(",")}` : " — profile not filled in"}</p>

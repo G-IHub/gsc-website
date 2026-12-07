@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, LogOut } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import Reader, { DocList } from "../client/PortalDocs";
 import PortalIntake from "../client/PortalIntake";
 import MilestoneSignoff from "../client/MilestoneSignoff";
@@ -139,7 +139,7 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
     <div className="space-y-3">
       {showBack && <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-plum"><ArrowLeft size={14} /> All my projects</button>}
       <section className="relative overflow-hidden rounded-[18px] bg-white border border-black/10 p-5">
-        <svg className="absolute -right-16 -bottom-20 opacity-20" width="260" height="260" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>
+        <a href="#cp-messages" className="absolute right-5 top-5 hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 rounded-[10px] border border-black/15 bg-white text-[13px] font-medium text-ink hover:bg-mist">Message your team</a>
         <p className="relative text-[11px] text-magenta-dark font-semibold tracking-wide">{d.project.ref}</p>
         <h1 className="relative !text-[22px] mt-1">{d.project.title}</h1>
         <p className="relative text-[12px] text-muted mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
@@ -154,29 +154,24 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title="Project progress" className="h-full">
-          <ol className="relative border-l-2 border-gray-100 ml-2 space-y-2.5">
+          <ol>
             {d.milestones.map((m) => (
-              <li key={m.n} className="ml-4">
-                <span className={`absolute -left-[9px] w-4 h-4 rounded-full flex items-center justify-center ${m.status === "done" ? "bg-plum text-white" : m.status === "in_progress" ? "bg-lime" : "bg-gray-200"}`} aria-hidden="true">{m.status === "done" && <Check size={10} />}</span>
-                <p className={`text-[12.5px] ${m.status === "done" ? "text-ink" : m.status === "in_progress" ? "text-plum font-medium" : "text-muted"}`}>{m.name}</p>
-                <p className="text-[10.5px] text-muted">
-                  {m.status === "done" ? `Done ${day(m.done)}` : m.status === "in_progress" ? "In progress" : m.planned ? `Planned ${day(m.planned)}` : "Not started"}
-                  {m.signoff && (m.signed ? " · signed off by you" : m.status === "done" ? " · needs your sign-off" : " · you will sign this off")}
-                </p>
+              <li key={m.n} className="flex items-center gap-3.5 py-3 border-t border-gray-100 first:border-t-0">
+                <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center ${m.status === "done" ? "bg-emerald-100 text-emerald-700" : m.status === "in_progress" ? "border-2 border-magenta" : "border-2 border-slate-200"}`} aria-hidden="true">{m.status === "done" && <Check size={14} strokeWidth={3} />}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] font-medium text-ink">{m.name}</p>
+                  <p className="text-[11px] text-muted">
+                    {m.status === "done" ? `Done ${day(m.done)}` : m.status === "in_progress" ? "In progress" : m.planned ? `Planned ${day(m.planned)}` : "Not started"}
+                    {m.signoff && (m.signed ? " · signed off by you" : m.status === "done" ? " · needs your sign-off" : " · you will sign this off")}
+                  </p>
+                </div>
+                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${m.status === "done" ? "bg-emerald-100 text-emerald-800" : m.status === "in_progress" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-600"}`}>{m.status === "done" ? "Done" : m.status === "in_progress" ? "In progress" : "Next"}</span>
               </li>
             ))}
           </ol>
         </Panel>
-        <Thread projectId={d.project.id} />
+        <div id="cp-messages" className="h-full scroll-mt-6"><Thread projectId={d.project.id} /></div>
       </div>
-
-      <div className="grid gap-3 lg:grid-cols-2 items-start">
-        <DocList projectId={d.project.id} onOpen={setDoc} />
-        <PortalIntake projectId={d.project.id} />
-      </div>
-
-      <PortalFiles projectId={d.project.id} />
-      <PortalPayments projectId={d.project.id} />
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title="Updates from your team" className="h-full">
@@ -195,7 +190,7 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
           <ul className="space-y-2">
             {d.team.map((t) => (
               <li key={t.name} className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">{initials(t.name)}</span>
+                <span className="w-9 h-9 shrink-0 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">{initials(t.name)}</span>
                 <div><p className="text-[12.5px] text-ink">{t.name}</p><p className="text-[10.5px] text-muted first-letter:uppercase">{t.project_role || "Team member"}</p></div>
               </li>
             ))}
@@ -203,6 +198,15 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
           <p className="text-[11px] text-muted mt-3">You lead the research; your Genomac team supports it. Your documents to sign are under "Your documents".</p>
         </Panel>
       </div>
+
+      <div className="grid gap-3 lg:grid-cols-2 items-start">
+        <div className="space-y-3">
+          <div id="cp-documents" className="scroll-mt-6"><DocList projectId={d.project.id} onOpen={setDoc} /></div>
+          <div id="cp-files" className="scroll-mt-6"><PortalFiles projectId={d.project.id} /></div>
+        </div>
+        <div id="cp-payments" className="scroll-mt-6"><PortalPayments projectId={d.project.id} /></div>
+      </div>
+      <PortalIntake projectId={d.project.id} />
     </div>
   );
 };
@@ -252,20 +256,34 @@ const ClientPortal = () => {
   }
 
   return (
-    <div className="hub-root min-h-screen bg-[#FAFAF7] p-0 md:p-3">
-      <div className="md:rounded-[28px] bg-[#FAFAF7] md:p-3 min-h-screen md:min-h-[calc(100vh-24px)] flex flex-col gap-3">
-        <header className="bg-[#0f172a] rounded-[18px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-white rounded-lg px-2.5 py-1.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-5 w-auto" /></div>
-            <div className="leading-tight"><p className="text-[10px] font-semibold tracking-widest uppercase text-orange-300">Research</p><p className="text-[10px] text-slate-400">Delivered with Genomac Services &amp; Consult</p></div>
+    <div className="hub-root min-h-screen bg-[#FAFAF7]">
+      <div className="md:flex min-h-screen">
+        <aside className="md:w-64 md:shrink-0 bg-[#0f172a] flex flex-col gap-6 p-4 md:sticky md:top-0 md:self-start md:h-screen md:overflow-y-auto">
+          <div className="flex flex-col gap-2.5">
+            <div className="bg-white rounded-xl px-3 py-2.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-[34px] w-auto" /></div>
+            <p className="text-[12px] font-semibold tracking-[1.5px] uppercase text-orange-400">Research</p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="text-right leading-tight"><p className="text-[12px] text-white">{me.name}</p><p className="text-[10px] text-slate-400">{me.organization || me.email}</p></div>
-            <button onClick={() => setPwOpen(true)} className="text-[12px] text-slate-300 hover:text-white">Password</button>
-            <button onClick={signOut} className="inline-flex items-center gap-1 text-[12px] text-slate-300 hover:text-white"><LogOut size={14} /> Sign out</button>
+          <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Portal">
+            <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#1e293b] text-white border-l-[3px] border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}>Projects</button>
+            <a href="#cp-documents" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Documents</a>
+            <a href="#cp-files" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Files</a>
+            <a href="#cp-payments" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Payments</a>
+            <a href="#cp-messages" className="w-full flex items-center min-h-[44px] px-3 rounded-[10px] text-slate-300 hover:text-white hover:bg-white/5 font-medium whitespace-nowrap">Messages</a>
+          </nav>
+          <div className="md:mt-auto flex flex-col gap-2.5 border-t border-slate-800 pt-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 shrink-0 rounded-full bg-slate-800 text-orange-300 flex items-center justify-center text-[13px] font-semibold" aria-hidden="true">{initials(me.name)}</span>
+              <div className="leading-tight min-w-0"><p className="text-[13px] font-medium text-white truncate">{me.name}</p><p className="text-[12px] text-slate-400 truncate">{me.organization || me.email}</p></div>
+            </div>
+            <div className="flex gap-4 text-[13px]">
+              <button onClick={() => setPwOpen(true)} className="text-slate-300 hover:text-white min-h-[24px]">Password</button>
+              <button onClick={signOut} className="text-slate-300 hover:text-white min-h-[24px]">Sign out</button>
+            </div>
+            <p className="text-[12px] text-slate-400">Delivered with Genomac Services &amp; Consult</p>
           </div>
-        </header>
-        <main className="flex-1 bg-transparent rounded-[22px] px-3 md:px-5 py-4 md:py-5">
+        </aside>
+        <div className="flex-1 min-w-0 flex flex-col">
+        <main className="hub-panel flex-1 bg-transparent px-4 md:px-8 py-6 md:py-7">
           {open !== null ? (
             <ProjectView id={open} onBack={() => setOpen(null)} showBack={(projects?.length ?? 0) > 1} />
           ) : (
@@ -286,7 +304,8 @@ const ClientPortal = () => {
             </div>
           )}
         </main>
-        {PRIVACY_APPROVED && <footer className="text-center text-[11px] text-muted pb-1"><a href="/client/privacy" className="hover:text-plum">Privacy notice</a></footer>}
+        {PRIVACY_APPROVED && <footer className="text-center text-[11px] text-muted pb-3"><a href="/client/privacy" className="hover:text-plum">Privacy notice</a></footer>}
+        </div>
       </div>
       {pwOpen && <ChangePassword onClose={() => setPwOpen(false)} />}
     </div>
