@@ -27,7 +27,7 @@ const PortalPayments = ({ projectId }: { projectId: number }) => {
   return (
     <section className="bg-white rounded-[16px] p-4">
       <h2 className="text-[14px] text-ink font-medium mb-3">Payments</h2>
-      <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
+      <div className="grid gap-3">
         <div>
           <div className="grid grid-cols-3 gap-2">
             {[["Total fee", d.fee], ["Paid", d.paid], ["Balance", d.balance]].map(([k, v]) => (

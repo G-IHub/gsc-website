@@ -14,8 +14,8 @@ const MilestoneSignoff = ({ projectId, steps, onSigned }: { projectId: number; s
     return errText(r);
   };
   return (
-    <section className="rounded-[16px] bg-amber-50 p-4 space-y-2">
-      <h2 className="text-[14px] text-amber-900 font-medium">{steps.length} {steps.length === 1 ? "step is" : "steps are"} ready for your sign-off</h2>
+    <section className="rounded-[14px] bg-[#fff7ed] border border-[#fed7aa] p-4 space-y-2">
+      <h2 className="text-[14px] text-[#7c2d12] font-semibold">{steps.length} {steps.length === 1 ? "step is" : "steps are"} ready for your sign-off</h2>
       {steps.map((m) => (
         <div key={m.n} className="bg-white rounded-xl p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">

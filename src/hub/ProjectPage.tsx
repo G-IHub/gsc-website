@@ -88,7 +88,7 @@ const ProjectPage = ({ id, me, onHome, onProjects, initialTab = "overview" }: { 
           </p>
           <div className="flex items-center mt-2.5">
             {d.members.slice(0, 6).map((m) => (
-              <span key={m.user_id} title={`${m.name} · ${roleOf(m)}`} className="-ml-1.5 first:ml-0 w-7 h-7 rounded-full ring-2 ring-white bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold">
+              <span key={m.user_id} title={`${m.name} · ${roleOf(m)}`} className="-ml-1.5 first:ml-0 w-7 h-7 rounded-full ring-2 ring-white bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold">
                 {m.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}
               </span>
             ))}

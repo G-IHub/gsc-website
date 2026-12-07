@@ -238,18 +238,18 @@ h2 {
 
 /* ---------- Research Hub (/hub): a compact, dashboard-sized type scale ----------
    Scoped to .hub-root so the public website and the admin page keep their sizes. */
-.hub-root { font-size: 13px; }
-.hub-root .text-xs { font-size: 10.5px; }
-.hub-root .text-sm { font-size: 12px; }
-.hub-root .text-lg { font-size: 15px; }
-.hub-root .text-xl { font-size: 15px; }
+.hub-root { font-size: 14px; }
+.hub-root .text-xs { font-size: 12px; }
+.hub-root .text-sm { font-size: 14px; }
+.hub-root .text-lg { font-size: 16px; }
+.hub-root .text-xl { font-size: 16px; }
 .hub-root .text-2xl { font-size: 22px; }
-.hub-root .text-3xl { font-size: 26px; }
-.hub-root .text-\[15px\] { font-size: 13px; }
+.hub-root .text-3xl { font-size: 28px; }
+.hub-root .text-\[15px\] { font-size: 16px; }
 .hub-root .rounded-3xl { border-radius: 14px; }
-.hub-root section.rounded-3xl { padding: 12px 14px; }
-.hub-root .p-5 { padding: 14px 16px; }
-.hub-root aside { font-size: 13px; }
+.hub-root section.rounded-3xl { padding: 20px; }
+.hub-root .p-5 { padding: 18px 20px; }
+.hub-root aside { font-size: 14px; }
 /* (old compact sidebar rule removed in the 2026-11-24 restyle) */
 .hub-root h1 { letter-spacing: -0.01em; }
 
@@ -257,11 +257,11 @@ h2 {
 .hub-root, .hub-root h1, .hub-root h2, .hub-root h3, .hub-root .font-journal {
   font-family: "Poppins", system-ui, sans-serif;
 }
-.hub-root h1 { font-size: 19px; font-weight: 500; color: var(--color-ink); letter-spacing: -0.01em; }
+.hub-root h1 { font-size: 28px; font-weight: 600; color: var(--color-ink); letter-spacing: -0.01em; }
 .hub-root h2, .hub-root .font-journal { font-weight: 500; }
 .hub-root .hub-panel section.rounded-3xl { border-radius: 14px; border-color: transparent; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
 .hub-root .hub-panel .rounded-3xl { border-radius: 14px; }
-.hub-root .hub-nav { font-size: 12px; }
+.hub-root .hub-nav { font-size: 14px; }
 .hub-root .hub-hatch {
   background: repeating-linear-gradient(135deg, #e6e8ea 0 2px, #f7f8f8 2px 9px);
   border: 1px solid #eceeef;
@@ -269,9 +269,9 @@ h2 {
 /* short screens: the library card would push the menu off the screen, so it goes */
 @media (max-height: 520px) { .hub-root .hub-promo { display: none !important; } }
 /* the general type scale inside the hub, a step smaller everywhere */
-.hub-root .hub-panel .text-2xl { font-size: 18px; }
-.hub-root .hub-panel .text-3xl { font-size: 21px; }
-.hub-root .hub-panel .text-xl { font-size: 13px; }
+.hub-root .hub-panel .text-2xl { font-size: 22px; }
+.hub-root .hub-panel .text-3xl { font-size: 28px; }
+.hub-root .hub-panel .text-xl { font-size: 16px; }
 /* dashboard and workspace: cards in the same row share one height */
 .hub-root .hub-two > section, .hub-root .hub-two > div > section { height: 100%; }
 
@@ -300,3 +300,20 @@ h2 {
 .hub-root .bg-plum.text-white, .hub-root .bg-magenta.text-white { color: #1a1005; }
 .hub-root .hub-panel section.rounded-3xl { border-color: rgba(0, 0, 0, 0.1); box-shadow: none; }
 .hub-root [role="tab"][aria-selected="true"] { border-color: #f97316; }
+
+/* Type scale of the Omicsboard mock: 14px text, 13px secondary, 12px labels and pills, 16px card titles */
+.hub-root .text-\[9px\], .hub-root .text-\[9\.5px\], .hub-root .text-\[10px\], .hub-root .text-\[10\.5px\],
+.hub-root .text-\[11px\], .hub-root .text-\[11\.5px\] { font-size: 12px; }
+.hub-root .text-\[12px\] { font-size: 13px; }
+.hub-root .text-\[12\.5px\], .hub-root .text-\[13px\], .hub-root .text-\[13\.5px\], .hub-root .text-\[14px\] { font-size: 14px; }
+.hub-root .text-\[16px\], .hub-root .text-\[17px\] { font-size: 16px; }
+.hub-root .text-\[18px\], .hub-root .text-\[20px\] { font-size: 20px; }
+.hub-root .text-\[22px\] { font-size: 24px; }
+.hub-root .hub-panel section h2, .hub-root .hub-panel section .font-journal { font-size: 16px; font-weight: 600; }
+/* cards: white, thin border, 14px corners, 20px padding; buttons have 10px corners */
+.hub-root .hub-panel .bg-white.rounded-\[14px\], .hub-root .hub-panel .bg-white.rounded-\[16px\] { border: 1px solid rgba(0, 0, 0, 0.1); }
+.hub-root .hub-panel section.bg-white.rounded-\[14px\], .hub-root .hub-panel section.bg-white.rounded-\[16px\] { padding: 20px; }
+.hub-root .hub-panel .gap-2\.5 { gap: 16px; }
+.hub-root .hub-panel .space-y-3 > :not(:last-child) { margin-block-end: 20px; }
+.hub-root button.rounded-full { border-radius: 10px; min-height: 36px; }
+.hub-root .hub-hatch { background: #fed7aa; border: 0; }
