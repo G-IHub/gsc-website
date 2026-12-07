@@ -38,6 +38,11 @@ const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "nu
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 const input = "w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[13px] focus:outline-none focus:border-plum";
 
+// "New" messages are remembered in this browser: anything from the team newer than the last time the Messages page was open.
+const seenKey = (clientId: number, projectId: number) => `client-seen-${clientId}-${projectId}`;
+const markSeen = (clientId: number, projectId: number) => { try { localStorage.setItem(seenKey(clientId, projectId), new Date().toISOString()); } catch { /* ignore */ } };
+const seenAt = (clientId: number, projectId: number) => { try { return localStorage.getItem(seenKey(clientId, projectId)) ?? ""; } catch { return ""; } };
+
 const Panel = ({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) => (
   <section className={`bg-white rounded-[16px] p-4 ${className}`}>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -75,7 +80,7 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
   );
 };
 
-const Thread = ({ projectId }: { projectId: number }) => {
+const Thread = ({ projectId, meId, onRead }: { projectId: number; meId: number; onRead?: () => void }) => {
   const [list, setList] = useState<Message[] | null>(null);
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
@@ -89,6 +94,9 @@ const Thread = ({ projectId }: { projectId: number }) => {
     const t = setInterval(load, 30000);
     return () => clearInterval(t);
   }, [load]);
+  useEffect(() => {
+    if (list) { markSeen(meId, projectId); onRead?.(); }
+  }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = async (e: FormEvent) => {
     e.preventDefault();
     const r = await api("message-post", { method: "POST", body: { project_id: projectId, text } });
@@ -99,8 +107,8 @@ const Thread = ({ projectId }: { projectId: number }) => {
     } else setMsg(errText(r));
   };
   return (
-    <Panel title="Messages with your Genomac team" className="h-full flex flex-col min-h-[460px]">
-      <div className="flex-1 max-h-[520px] overflow-y-auto pr-1 space-y-2.5">
+    <Panel title="Messages with your Genomac team" className="h-full flex flex-col min-h-[520px]">
+      <div className="flex-1 max-h-[62vh] overflow-y-auto pr-1 space-y-2.5">
         {list && list.length === 0 && <p className="text-[12px] text-muted">No messages yet. Ask your team anything about the project.</p>}
         {list?.map((m) => (
           <div key={m.id} className={`flex gap-2 ${m.mine ? "flex-row-reverse" : ""}`}>
@@ -121,7 +129,7 @@ const Thread = ({ projectId }: { projectId: number }) => {
   );
 };
 
-const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void; showBack: boolean }) => {
+const ProjectView = ({ id, onBack, showBack, page, meId, unread, onPage, onRead }: { id: number; onBack: () => void; showBack: boolean; page: "project" | "messages"; meId: number; unread: number; onPage: (p: "project" | "messages") => void; onRead: () => void }) => {
   const [d, setD] = useState<Detail | null>(null);
   const [msg, setMsg] = useState("");
   const [tick, setTick] = useState(0);
@@ -136,6 +144,18 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
   if (doc !== null) return <Reader projectId={d.project.id} docId={doc} onBack={() => setDoc(null)} />;
   const cur = ph.list[ph.current - 1];
   const pct = ph.allDone ? 100 : ((ph.current - 1) / ph.total) * 100 + (cur ? (cur.doneCount / Math.max(cur.steps.length, 1)) * (100 / ph.total) : 0);
+  if (page === "messages") {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-end justify-between gap-3 flex-wrap">
+          <div><h1>Messages</h1><p className="text-[14px] text-muted mt-0.5"><span className="text-[#c2410c] font-semibold">{d.project.ref}</span> · {d.project.title}</p></div>
+          <button onClick={() => onPage("project")} className="inline-flex items-center min-h-[30px] px-3.5 rounded-[8.5px] border border-black/10 bg-[#fafaf7] font-medium hover:bg-mist">Back to project</button>
+        </div>
+        <MilestoneSignoff projectId={d.project.id} steps={waiting} onSigned={() => setTick((t) => t + 1)} />
+        <Thread projectId={d.project.id} meId={meId} onRead={onRead} />
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
       {showBack && <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-plum"><ArrowLeft size={14} /> All my projects</button>}
@@ -152,6 +172,7 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
           )}
         </div>
         <div className="w-full sm:w-64 shrink-0">
+          <button onClick={() => onPage("messages")} className="mb-3 inline-flex items-center gap-1.5 min-h-[35px] px-[18px] rounded-[8.5px] bg-[#0f172a] text-white font-medium">Messages{unread > 0 && <span className="rounded-full bg-[#f97316] px-1.5 text-[10.5px]">{unread} new</span>}</button>
           <div className="flex justify-between text-[11px] text-muted"><span>{ph.allDone ? "All phases complete" : `Phase ${ph.current} of ${ph.total}`}</span><span>{Math.round(pct)}%</span></div>
           <div className="h-2 bg-gray-200 rounded-full overflow-hidden mt-1.5"><i className="block h-full bg-plum" style={{ width: `${pct}%` }} /></div>
           {cur && !ph.allDone && <p className="text-[11px] text-muted mt-1.5">Now: {cur.name}</p>}
@@ -161,9 +182,6 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
       <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
         <div className="space-y-3">
           <MilestoneSignoff projectId={d.project.id} steps={waiting} onSigned={() => setTick((t) => t + 1)} />
-          <div id="cp-messages" className="scroll-mt-6"><Thread projectId={d.project.id} /></div>
-        </div>
-        <div className="space-y-3">
           <div id="cp-steps" className="scroll-mt-6">
             <Panel title="Next steps">
               <ol>
@@ -183,6 +201,8 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
               </ol>
             </Panel>
           </div>
+        </div>
+        <div className="space-y-3">
           <div id="cp-documents" className="scroll-mt-6"><DocList projectId={d.project.id} onOpen={setDoc} /></div>
           <div id="cp-files" className="scroll-mt-6"><PortalFiles projectId={d.project.id} /></div>
           <div id="cp-payments" className="scroll-mt-6"><PortalPayments projectId={d.project.id} /></div>
@@ -210,6 +230,8 @@ const ClientPortal = () => {
   const [me, setMe] = useState<Me | null | "loading" | "off">("loading");
   const [projects, setProjects] = useState<ProjectLite[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [page, setPage] = useState<"project" | "messages">("project");
+  const [unread, setUnread] = useState(0);
   const [pwOpen, setPwOpen] = useState(false);
 
   useEffect(() => {
@@ -233,6 +255,21 @@ const ClientPortal = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
+
+  const refreshUnread = useCallback(async () => {
+    if (open === null || me === "loading" || me === "off" || me === null) return;
+    const r = await api<{ messages: Message[] }>("messages", { query: { id: String(open) } });
+    if (r.ok && r.data) {
+      const seen = seenAt(me.id, open);
+      setUnread(r.data.messages.filter((m) => !m.mine && m.at > seen).length);
+    }
+  }, [open, me]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refreshUnread();
+    const t = setInterval(refreshUnread, 60000);
+    return () => clearInterval(t);
+  }, [refreshUnread]);
 
   const signOut = async () => {
     await api("logout", { method: "POST" });
@@ -265,11 +302,12 @@ const ClientPortal = () => {
             {(projects?.length ?? 0) > 1 && <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><FolderOpen size={14} strokeWidth={1.8} aria-hidden="true" /> My projects</button>}
             {open !== null && (
               <>
-                <a href="#cp-messages" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] bg-[#f97316] text-white shadow-md font-medium whitespace-nowrap"><MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" /> Messages</a>
-                <a href="#cp-steps" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><ListChecks size={14} strokeWidth={1.8} aria-hidden="true" /> Next steps</a>
-                <a href="#cp-documents" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><FileText size={14} strokeWidth={1.8} aria-hidden="true" /> Documents</a>
-                <a href="#cp-files" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><Paperclip size={14} strokeWidth={1.8} aria-hidden="true" /> Files</a>
-                <a href="#cp-payments" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><CreditCard size={14} strokeWidth={1.8} aria-hidden="true" /> Payments</a>
+                <button onClick={() => setPage("messages")} aria-current={page === "messages" ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${page === "messages" ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" /> Messages{unread > 0 && <span className={`ml-auto rounded-full px-[7px] text-[10.5px] font-semibold ${page === "messages" ? "bg-white text-[#c2410c]" : "bg-[#f97316] text-white"}`}>{unread}</span>}</button>
+                <button onClick={() => setPage("project")} aria-current={page === "project" ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${page === "project" ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><FolderOpen size={14} strokeWidth={1.8} aria-hidden="true" /> Project</button>
+                <a href="#cp-steps" onClick={(e) => { e.preventDefault(); setPage("project"); setTimeout(() => document.getElementById("cp-steps")?.scrollIntoView({ behavior: "smooth" }), 60); }} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><ListChecks size={14} strokeWidth={1.8} aria-hidden="true" /> Next steps</a>
+                <a href="#cp-documents" onClick={(e) => { e.preventDefault(); setPage("project"); setTimeout(() => document.getElementById("cp-documents")?.scrollIntoView({ behavior: "smooth" }), 60); }} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><FileText size={14} strokeWidth={1.8} aria-hidden="true" /> Documents</a>
+                <a href="#cp-files" onClick={(e) => { e.preventDefault(); setPage("project"); setTimeout(() => document.getElementById("cp-files")?.scrollIntoView({ behavior: "smooth" }), 60); }} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><Paperclip size={14} strokeWidth={1.8} aria-hidden="true" /> Files</a>
+                <a href="#cp-payments" onClick={(e) => { e.preventDefault(); setPage("project"); setTimeout(() => document.getElementById("cp-payments")?.scrollIntoView({ behavior: "smooth" }), 60); }} className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><CreditCard size={14} strokeWidth={1.8} aria-hidden="true" /> Payments</a>
               </>
             )}
           </nav>
@@ -286,7 +324,7 @@ const ClientPortal = () => {
         <div className="flex-1 min-w-0 flex flex-col">
         <main className="hub-panel flex-1 bg-transparent px-4 md:px-6 py-5">
           {open !== null ? (
-            <ProjectView id={open} onBack={() => setOpen(null)} showBack={(projects?.length ?? 0) > 1} />
+            <ProjectView id={open} onBack={() => { setOpen(null); setPage("project"); }} showBack={(projects?.length ?? 0) > 1} page={page} meId={me.id} unread={unread} onPage={setPage} onRead={() => setUnread(0)} />
           ) : (
             <div className="space-y-3">
               <h1>Your projects</h1>
