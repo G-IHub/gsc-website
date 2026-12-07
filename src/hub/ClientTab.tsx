@@ -13,7 +13,7 @@ type Message = { id: number; at: string; text: string; from: "client" | "team"; 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
-const ClientTab = ({ projectId }: { projectId: number }) => {
+const ClientTab = ({ projectId, part = "all" }: { projectId: number; part?: "all" | "access" }) => {
   const [clients, setClients] = useState<Client[] | null>(null);
   const [canInvite, setCanInvite] = useState(false);
   const [messages, setMessages] = useState<Message[] | null>(null);
@@ -72,10 +72,10 @@ const ClientTab = ({ projectId }: { projectId: number }) => {
 
   return (
     <div className="space-y-2.5">
-    <ClientDocs projectId={projectId} />
-    <ClientFiles projectId={projectId} />
-    <div className="hub-two grid gap-2.5 lg:grid-cols-2">
-      <section className="bg-white rounded-[14px] p-3.5 flex flex-col">
+    {part === "all" && <ClientDocs projectId={projectId} />}
+    {part === "all" && <ClientFiles projectId={projectId} />}
+    <div className={`hub-two grid gap-2.5 ${part === "all" ? "lg:grid-cols-2" : ""}`}>
+      {part === "all" && <section className="bg-white rounded-[14px] p-3.5 flex flex-col">
         <div className="flex items-center justify-between gap-2 mb-2">
           <h2 className="text-[13px] text-ink font-medium">Conversation with the client</h2>
           <span className="text-[10.5px] text-muted">The client sees this. The Workspace discussion stays internal.</span>
@@ -96,7 +96,7 @@ const ClientTab = ({ projectId }: { projectId: number }) => {
           <textarea className={`${smallInput} flex-1`} rows={1} placeholder="Write to the client…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Message to the client" />
           <button type="submit" disabled={!text.trim()} className="rounded-full bg-plum hover:bg-plum-soft disabled:opacity-50 text-white px-3 py-2 text-[11px]">Send</button>
         </form>
-      </section>
+      </section>}
 
       <section className="bg-white rounded-[14px] p-3.5">
         <div className="flex items-center justify-between gap-2 mb-2">

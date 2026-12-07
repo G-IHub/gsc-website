@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, CreditCard, FileText, FolderOpen, KeyRound, LogOut, MessageSquare, Paperclip } from "lucide-react";
+import { ArrowLeft, Check, CreditCard, FileText, FolderOpen, KeyRound, ListChecks, LogOut, MessageSquare, Paperclip } from "lucide-react";
 import Reader, { DocList } from "../client/PortalDocs";
 import PortalIntake from "../client/PortalIntake";
 import MilestoneSignoff from "../client/MilestoneSignoff";
@@ -7,6 +7,7 @@ import PortalFiles from "../client/PortalFiles";
 import PortalPayments from "../client/PortalPayments";
 import ChangePassword from "../client/ChangePassword";
 import { PRIVACY_APPROVED } from "../../shared/privacyNotice.js";
+import { phasesOf } from "../hub/phases";
 
 // Genomac SC client portal: the client's own view of their research project.
 // Separate from the staff hub (own sign-in, own address /client). The server decides what a client may see.
@@ -98,8 +99,8 @@ const Thread = ({ projectId }: { projectId: number }) => {
     } else setMsg(errText(r));
   };
   return (
-    <Panel title="Messages with your Genomac team" className="h-full flex flex-col">
-      <div className="flex-1 max-h-96 overflow-y-auto pr-1 space-y-2.5">
+    <Panel title="Messages with your Genomac team" className="h-full flex flex-col min-h-[460px]">
+      <div className="flex-1 max-h-[520px] overflow-y-auto pr-1 space-y-2.5">
         {list && list.length === 0 && <p className="text-[12px] text-muted">No messages yet. Ask your team anything about the project.</p>}
         {list?.map((m) => (
           <div key={m.id} className={`flex gap-2 ${m.mine ? "flex-row-reverse" : ""}`}>
@@ -130,81 +131,75 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
   }, [id, tick]);
   if (msg) return <p className="text-[13px] text-red-600">{msg}</p>;
   if (!d) return <p className="text-[13px] text-muted">Loading…</p>;
-  const total = d.milestones.length || 14;
-  const done = d.milestones.filter((m) => m.status === "done").length;
-  const next = d.milestones.find((m) => m.status !== "done");
+  const ph = phasesOf(d.milestones);
   const waiting = d.milestones.filter((m) => m.signoff && m.status === "done" && !m.signed);
   if (doc !== null) return <Reader projectId={d.project.id} docId={doc} onBack={() => setDoc(null)} />;
+  const cur = ph.list[ph.current - 1];
+  const pct = ph.allDone ? 100 : ((ph.current - 1) / ph.total) * 100 + (cur ? (cur.doneCount / Math.max(cur.steps.length, 1)) * (100 / ph.total) : 0);
   return (
     <div className="space-y-3">
       {showBack && <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-plum"><ArrowLeft size={14} /> All my projects</button>}
-      <section className="relative overflow-hidden rounded-[18px] bg-white border border-black/10 p-5">
-        <a href="#cp-messages" className="absolute right-5 top-5 hidden sm:inline-flex items-center justify-center min-h-[35px] px-[21px] rounded-[8.5px] border border-black/10 bg-[#fafaf7] shadow-sm text-[12px] font-medium text-ink hover:bg-mist">Message your team</a>
-        <p className="relative text-[11px] text-magenta-dark font-semibold tracking-wide">{d.project.ref}</p>
-        <h1 className="relative !text-[21px] mt-1">{d.project.title}</h1>
-        <p className="relative text-[12px] text-muted mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
-        <div className="relative mt-4 max-w-md">
-          <div className="flex justify-between text-[11px] text-muted"><span>{done} of {total} steps complete</span><span>{Math.round((done / total) * 100)}%</span></div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden mt-1.5"><i className="block h-full bg-plum" style={{ width: `${(done / total) * 100}%` }} /></div>
-          {next && <p className="text-[11px] text-muted mt-1.5">Next: {next.name}</p>}
+      <section className="rounded-[14.5px] bg-white border border-black/10 px-[21px] py-[17.5px] flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1 basis-80">
+          <p className="text-[11px] text-[#c2410c] font-semibold tracking-wide">{d.project.ref}</p>
+          <h1 className="!text-[21px] mt-0.5">{d.project.title}</h1>
+          <p className="text-[12px] text-muted mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
+          {d.team.length > 0 && (
+            <div className="flex items-center mt-2.5">
+              {d.team.slice(0, 6).map((t) => <span key={t.name} title={`${t.name} · ${t.project_role || "Team member"}`} className="-ml-1.5 first:ml-0 w-7 h-7 rounded-full ring-2 ring-white bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold">{initials(t.name)}</span>)}
+              <span className="ml-2 text-[11px] text-muted">Your Genomac team: {d.team.slice(0, 3).map((t) => t.name).join(", ")}{d.team.length > 3 ? ` +${d.team.length - 3}` : ""}</span>
+            </div>
+          )}
+        </div>
+        <div className="w-full sm:w-64 shrink-0">
+          <div className="flex justify-between text-[11px] text-muted"><span>{ph.allDone ? "All phases complete" : `Phase ${ph.current} of ${ph.total}`}</span><span>{Math.round(pct)}%</span></div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden mt-1.5"><i className="block h-full bg-plum" style={{ width: `${pct}%` }} /></div>
+          {cur && !ph.allDone && <p className="text-[11px] text-muted mt-1.5">Now: {cur.name}</p>}
         </div>
       </section>
 
-      <MilestoneSignoff projectId={d.project.id} steps={waiting} onSigned={() => setTick((t) => t + 1)} />
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title="Project progress" className="h-full">
-          <ol>
-            {d.milestones.map((m) => (
-              <li key={m.n} className="flex items-center gap-3.5 py-3 border-t border-gray-100 first:border-t-0">
-                <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center ${m.status === "done" ? "bg-emerald-100 text-emerald-700" : m.status === "in_progress" ? "border-2 border-magenta" : "border-2 border-slate-200"}`} aria-hidden="true">{m.status === "done" && <Check size={14} strokeWidth={3} />}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-medium text-ink">{m.name}</p>
-                  <p className="text-[11px] text-muted">
-                    {m.status === "done" ? `Done ${day(m.done)}` : m.status === "in_progress" ? "In progress" : m.planned ? `Planned ${day(m.planned)}` : "Not started"}
-                    {m.signoff && (m.signed ? " · signed off by you" : m.status === "done" ? " · needs your sign-off" : " · you will sign this off")}
-                  </p>
-                </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${m.status === "done" ? "bg-emerald-100 text-emerald-800" : m.status === "in_progress" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-600"}`}>{m.status === "done" ? "Done" : m.status === "in_progress" ? "In progress" : "Next"}</span>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-        <div id="cp-messages" className="h-full scroll-mt-6"><Thread projectId={d.project.id} /></div>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <Panel title="Updates from your team" className="h-full">
-          {d.updates.length === 0 && <p className="text-[12px] text-muted">Your team's weekly updates will appear here.</p>}
-          <ul className="divide-y divide-gray-100">
-            {d.updates.map((u) => (
-              <li key={u.id} className="py-2.5 text-[12.5px]">
-                <p className="text-[10.5px] text-muted">{day(u.date)} · {u.author}</p>
-                <p className="mt-0.5 whitespace-pre-wrap">{u.done}</p>
-                {u.next && <p className="mt-0.5 text-muted whitespace-pre-wrap">Next: {u.next}</p>}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Panel title="Your Genomac team" className="h-full">
-          <ul className="space-y-2">
-            {d.team.map((t) => (
-              <li key={t.name} className="flex items-center gap-2.5">
-                <span className="w-9 h-9 shrink-0 rounded-full bg-[#e0e7ff] text-[#1e3a8a] flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">{initials(t.name)}</span>
-                <div><p className="text-[12.5px] text-ink">{t.name}</p><p className="text-[10.5px] text-muted first-letter:uppercase">{t.project_role || "Team member"}</p></div>
-              </li>
-            ))}
-          </ul>
-          <p className="text-[11px] text-muted mt-3">You lead the research; your Genomac team supports it. Your documents to sign are under "Your documents".</p>
-        </Panel>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-2 items-start">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
         <div className="space-y-3">
+          <MilestoneSignoff projectId={d.project.id} steps={waiting} onSigned={() => setTick((t) => t + 1)} />
+          <div id="cp-messages" className="scroll-mt-6"><Thread projectId={d.project.id} /></div>
+        </div>
+        <div className="space-y-3">
+          <div id="cp-steps" className="scroll-mt-6">
+            <Panel title="Next steps">
+              <ol>
+                {ph.list.map((p, i) => (
+                  <li key={p.name} className="flex gap-3 py-2 border-t border-gray-100 first:border-t-0">
+                    <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[10px] font-semibold ${p.state === "done" ? "bg-emerald-100 text-emerald-700" : p.state === "current" ? "bg-[#f97316] text-white" : "border-2 border-slate-200 text-slate-400"}`} aria-hidden="true">{p.state === "done" ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
+                    <div className="min-w-0">
+                      <p className={`text-[12.5px] ${p.state === "next" ? "text-muted" : "text-ink font-medium"}`}>{p.name}{p.state === "current" && <span className="ml-1.5 text-[10.5px] text-[#c2410c] font-medium">Now</span>}</p>
+                      {p.state === "current" && (
+                        <ul className="mt-0.5 text-[11px] text-muted space-y-0.5">
+                          {p.steps.map((s) => <li key={s.n}>{s.status === "done" ? "Done: " : ""}{s.name}{s.signoff ? (s.signed ? " · signed off by you" : s.status === "done" ? " · needs your sign-off" : " · you will sign this off") : ""}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          </div>
           <div id="cp-documents" className="scroll-mt-6"><DocList projectId={d.project.id} onOpen={setDoc} /></div>
           <div id="cp-files" className="scroll-mt-6"><PortalFiles projectId={d.project.id} /></div>
+          <div id="cp-payments" className="scroll-mt-6"><PortalPayments projectId={d.project.id} /></div>
+          {d.updates.length > 0 && (
+            <Panel title="Updates from your team">
+              <ul className="divide-y divide-gray-100">
+                {d.updates.map((u) => (
+                  <li key={u.id} className="py-2.5 text-[12.5px]">
+                    <p className="text-[10.5px] text-muted">{day(u.date)} · {u.author}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap">{u.done}</p>
+                    {u.next && <p className="mt-0.5 text-muted whitespace-pre-wrap">Next: {u.next}</p>}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
         </div>
-        <div id="cp-payments" className="scroll-mt-6"><PortalPayments projectId={d.project.id} /></div>
       </div>
       <PortalIntake projectId={d.project.id} />
     </div>
@@ -267,11 +262,16 @@ const ClientPortal = () => {
             </div>
           </div>
           <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Portal">
-            <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><FolderOpen size={14} strokeWidth={1.8} aria-hidden="true" /> Projects</button>
-            <a href="#cp-documents" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><FileText size={14} strokeWidth={1.8} aria-hidden="true" /> Documents</a>
-            <a href="#cp-files" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><Paperclip size={14} strokeWidth={1.8} aria-hidden="true" /> Files</a>
-            <a href="#cp-payments" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><CreditCard size={14} strokeWidth={1.8} aria-hidden="true" /> Payments</a>
-            <a href="#cp-messages" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" /> Messages</a>
+            {(projects?.length ?? 0) > 1 && <button onClick={() => setOpen(null)} aria-current={open === null ? "page" : undefined} className={`w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left font-medium whitespace-nowrap ${open === null ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}><FolderOpen size={14} strokeWidth={1.8} aria-hidden="true" /> My projects</button>}
+            {open !== null && (
+              <>
+                <a href="#cp-messages" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] bg-[#f97316] text-white shadow-md font-medium whitespace-nowrap"><MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" /> Messages</a>
+                <a href="#cp-steps" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><ListChecks size={14} strokeWidth={1.8} aria-hidden="true" /> Next steps</a>
+                <a href="#cp-documents" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><FileText size={14} strokeWidth={1.8} aria-hidden="true" /> Documents</a>
+                <a href="#cp-files" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><Paperclip size={14} strokeWidth={1.8} aria-hidden="true" /> Files</a>
+                <a href="#cp-payments" className="w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-white/80 hover:text-white hover:bg-white/10 font-medium whitespace-nowrap"><CreditCard size={14} strokeWidth={1.8} aria-hidden="true" /> Payments</a>
+              </>
+            )}
           </nav>
           <div className="md:mt-auto flex flex-col gap-2 border-t border-slate-800 pt-3.5">
             <div className="flex items-center gap-2.5">
