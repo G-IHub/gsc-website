@@ -3,7 +3,7 @@ import { hashPassword, newTempPassword, passwordProblem, verifyPassword } from "
 import { handleClientDocs, handleStaffDocs } from "./_client_docs.js";
 import { handleClientFiles, handleStaffFiles } from "./_client_files.js";
 import { handleClientPayments } from "./_client_payments.js";
-import { clientRecipients, makeNotifier, teamRecipients } from "./_client_notify.js";
+import { clientRecipients, makeNotifier, sendClientInvite, teamRecipients } from "./_client_notify.js";
 
 // Genomac SC client portal (part 1): the client's own sign-in, their projects' progress, the updates the team
 // chose to share, and a conversation thread with the team. All access decisions live here.
@@ -198,7 +198,8 @@ export async function handleClientStaff({ action, method, body, query, user, sto
     }
     await store.grantClientAccess(c.id, p.id, user.id);
     await log("client_invited", { client: c.id });
-    return send(200, { ok: true, client: { id: c.id, email: c.email, name: c.name }, tempPassword, existing: !tempPassword });
+    const emailed = await sendClientInvite(env, { to: c.email, name: c.name, project: p, tempPassword });
+    return send(200, { ok: true, client: { id: c.id, email: c.email, name: c.name }, tempPassword, existing: !tempPassword, emailed });
   }
   if (action === "client-revoke" && method === "POST") {
     if (!isLead) return deny("remove client", { project: p.id });
@@ -217,7 +218,8 @@ export async function handleClientStaff({ action, method, body, query, user, sto
     const tempPassword = newTempPassword();
     await store.updateClientUser(cid, { password_hash: hashPassword(tempPassword), active: true });
     await log("client_password_reset", { client: cid });
-    return send(200, { ok: true, email: c.email, tempPassword });
+    const emailed = await sendClientInvite(env, { to: c.email, name: c.name, project: p, tempPassword, reset: true });
+    return send(200, { ok: true, email: c.email, tempPassword, emailed });
   }
   if (action === "client-messages" && method === "GET") {
     const rows = await store.listClientMessages(p.id);

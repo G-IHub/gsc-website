@@ -40,10 +40,10 @@ const ClientTab = ({ projectId, part = "all" }: { projectId: number; part?: "all
 
   const invite = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await hub<{ tempPassword: string | null; existing: boolean }>("client-invite", { method: "POST", body: { project_id: projectId, ...f } });
+    const r = await hub<{ tempPassword: string | null; existing: boolean; emailed?: boolean }>("client-invite", { method: "POST", body: { project_id: projectId, ...f } });
     if (r.ok && r.data) {
       setTemp(r.data.tempPassword ? { email: f.email, password: r.data.tempPassword } : null);
-      setMsg(r.data.existing ? `${f.email} already had a client account; this project was added to it.` : "");
+      setMsg((r.data.existing ? `${f.email} already had a client account; this project was added to it. ` : "") + (r.data.emailed ? `An email with the sign-in link${r.data.tempPassword ? " and password" : ""} was sent to ${f.email}.` : "No email was sent, so please send the details yourself."));
       setF({ name: "", email: "", organization: "" });
       setInviting(false);
       load();
@@ -51,8 +51,8 @@ const ClientTab = ({ projectId, part = "all" }: { projectId: number; part?: "all
   };
   const reset = async (c: Client) => {
     if (!window.confirm(`Give ${c.name} a new one-time password? Their old password stops working and they are signed out everywhere.`)) return;
-    const r = await hub<{ tempPassword: string; email: string }>("client-reset", { method: "POST", body: { project_id: projectId, client_id: c.id } });
-    if (r.ok && r.data) { setTemp({ email: r.data.email, password: r.data.tempPassword, reset: true }); setMsg(""); }
+    const r = await hub<{ tempPassword: string; email: string; emailed?: boolean }>("client-reset", { method: "POST", body: { project_id: projectId, client_id: c.id } });
+    if (r.ok && r.data) { setTemp({ email: r.data.email, password: r.data.tempPassword, reset: true }); setMsg(r.data.emailed ? `The new password was also emailed to ${r.data.email}.` : "No email was sent, so please send the password yourself."); }
     else setMsg(errorText(r));
   };
   const revoke = async (c: Client) => {
@@ -116,7 +116,7 @@ const ClientTab = ({ projectId, part = "all" }: { projectId: number; part?: "all
         {temp && (
           <div className="rounded-xl bg-magenta-tint/60 p-3 mb-3 text-[12px]">
             <p className="text-plum font-medium">{temp.reset ? "New password" : "Client account created"} for {temp.email}</p>
-            <p className="text-[11px] text-muted mt-0.5">Send them the address <b>genomacsc.com/client</b> and this one-time password privately. They change it after signing in.</p>
+            <p className="text-[11px] text-muted mt-0.5">They also get this by email when email is switched on. If it does not arrive, send them <b>genomacsc.com/client</b> and this one-time password privately.</p>
             <div className="flex items-center gap-2 mt-2">
               <code className="bg-white px-2.5 py-1 rounded-md text-[13px]">{temp.password}</code>
               <button onClick={async () => { try { await navigator.clipboard.writeText(temp.password); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } }}
