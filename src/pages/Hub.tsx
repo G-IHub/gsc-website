@@ -113,13 +113,13 @@ const Hub = () => {
     { key: "home", label: "Home", icon: House, go: { name: "home" } },
     { key: "projects", label: limited ? "My projects" : "Projects", icon: FolderOpen, go: { name: "projects" } },
     ...(isMgmt ? ([{ key: "people", label: "People", icon: UserCog, go: { name: "people" } }] as Item[]) : []),
+    { key: "library", label: "Resource library", icon: BookOpen, go: { name: "library" } },
     { key: "account", label: "My account", icon: KeyRound, go: { name: "account" } },
   ];
-  const inAdmin = ["clients", "library", "reports", "team", "log"].includes(section);
+  const inAdmin = ["clients", "reports", "team", "log"].includes(section);
   const adminNav: { label: string; key: string; icon: LucideIcon; go: View; show: boolean }[] = [
     { label: "Client access", key: "clients", icon: KeyRound, go: { name: "clients" }, show: !limited },
     { label: "Reports and KPIs", key: "reports", icon: ChartColumn, go: { name: "reports" }, show: !limited },
-    { label: "Resource library", key: "library", icon: BookOpen, go: { name: "library" }, show: true },
     { label: "Team", key: "team", icon: Users, go: { name: "team" }, show: !limited },
     { label: "Access log", key: "log", icon: ShieldCheck, go: { name: "log" }, show: isMgmt },
   ];
@@ -146,11 +146,13 @@ const Hub = () => {
               <p className="text-[10.5px] text-slate-400">Research hub · Staff</p>
             </div>
           </div>
+          {!limited && (
           <div className="flex rounded-[8.5px] bg-white/10 p-0.5" role="group" aria-label="View">
-            {([["Projects", false, { name: "home" }], ["Admin", true, { name: limited ? "library" : "clients" }]] as [string, boolean, View][]).map(([label, isAdm, go]) => (
+            {([["Projects", false, { name: "home" }], ["Admin", true, { name: "clients" }]] as [string, boolean, View][]).map(([label, isAdm, go]) => (
               <button key={label} onClick={() => setView(go)} aria-pressed={inAdmin === isAdm} className={`flex-1 min-h-[30px] rounded-[7px] text-[12px] font-medium ${inAdmin === isAdm ? "bg-white text-[#0f172a] shadow-sm" : "text-white/80 hover:text-white"}`}>{label}</button>
             ))}
           </div>
+          )}
           <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible" aria-label="Hub">
             {inAdmin ? adminNav.filter((c) => c.show).map((c) => <NavItem key={c.key} it={{ key: c.key, label: c.label, icon: c.icon, go: c.go }} />) : main.map((it) => <NavItem key={it.key} it={it} />)}
           </nav>
