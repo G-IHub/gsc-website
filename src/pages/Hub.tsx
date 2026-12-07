@@ -35,6 +35,7 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-3xl border border-gray-200/80 p-8 shadow-xl shadow-plum/5">
+      <img src="/os-wordmark.png" alt="Omicsboard" className="h-7 w-auto mb-4" />
       <p className="text-xs font-bold tracking-widest uppercase text-magenta-dark">Staff only</p>
       <h1 className="text-2xl text-plum mt-1">Genomac Research Hub</h1>
       <p className="text-sm text-muted mt-1 mb-6">Sign in with your own account.</p>
@@ -50,7 +51,7 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
       <button
         type="submit"
         disabled={busy || !email || !password}
-        className="mt-5 w-full bg-magenta hover:bg-magenta-dark disabled:opacity-60 text-white py-3 rounded-full text-sm font-medium transition-colors"
+        className="mt-5 w-full bg-magenta hover:bg-magenta-dark disabled:opacity-60 text-white py-3 rounded-xl text-sm font-medium transition-colors"
       >
         {busy ? "Signing in…" : "Sign in"}
       </button>
@@ -126,7 +127,7 @@ const Hub = () => {
     <button
       onClick={() => setView(it.go!)}
       aria-current={section === it.key ? "page" : undefined}
-      className={`hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap transition-colors ${section === it.key ? "bg-plum/10 text-plum font-medium" : "text-muted hover:text-plum hover:bg-white"}`}
+      className={`hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap transition-colors ${section === it.key ? "bg-white/10 text-white font-medium border-l-2 border-magenta" : "text-slate-300 hover:text-white hover:bg-white/5"}`}
     >
       <it.icon size={14} strokeWidth={section === it.key ? 2.4 : 1.8} aria-hidden="true" /> {it.label}
     </button>
@@ -134,23 +135,22 @@ const Hub = () => {
   const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
   return (
-    <div className="hub-root min-h-screen bg-[#e9ebec] p-0 md:p-3">
-      <div className="hub-frame md:rounded-[28px] bg-white md:p-3 md:flex gap-3 min-h-screen md:min-h-[calc(100vh-24px)]">
+    <div className="hub-root min-h-screen bg-[#FAFAF7] p-0 md:p-3">
+      <div className="hub-frame md:rounded-[28px] bg-[#FAFAF7] md:p-3 md:flex gap-3 min-h-screen md:min-h-[calc(100vh-24px)]">
         {/* sidebar */}
-        <aside className="hub-side md:w-44 md:shrink-0 bg-[#f3f4f4] md:rounded-[22px] flex flex-col md:sticky md:top-6 md:self-start md:h-[calc(100vh-48px)] md:overflow-y-auto">
+        <aside className="hub-side md:w-44 md:shrink-0 bg-[#0f172a] md:rounded-[22px] flex flex-col md:sticky md:top-6 md:self-start md:h-[calc(100vh-48px)] md:overflow-y-auto">
           <div className="px-3 pt-3 pb-0.5 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-md bg-gradient-to-br from-plum to-plum-soft text-lime flex items-center justify-center text-[10px] font-bold" aria-hidden="true">G</span>
-            <div className="leading-tight">
-              <p className="text-[12px] font-semibold text-plum">Genomac</p>
-              <p className="text-[9px] text-muted">Research Hub · staff only</p>
+            <div className="w-full">
+              <div className="bg-white rounded-xl px-2.5 py-2"><img src="/os-wordmark.png" alt="Omicsboard" className="h-6 w-auto" /></div>
+              <p className="mt-2 text-[9px] font-semibold tracking-widest uppercase text-orange-300">Research hub · staff only</p>
             </div>
           </div>
           <nav className="px-2 flex md:flex-col gap-0.5 overflow-x-auto md:overflow-visible pb-2 md:pb-0" aria-label="Hub">
-            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-muted">MENU</p>
+            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-slate-400">MENU</p>
             {main.map((it) => <NavItem key={it.key} it={it} />)}
-            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-muted">GENERAL</p>
+            <p className="hidden md:block px-2 pt-2.5 pb-0.5 text-[9px] tracking-widest text-slate-400">GENERAL</p>
             {admin.map((it) => <NavItem key={it.key} it={it} />)}
-            <button onClick={signOut} className="hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap text-muted hover:text-plum hover:bg-white">
+            <button onClick={signOut} className="hub-nav w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/5">
               <LogOut size={14} strokeWidth={1.8} aria-hidden="true" /> Sign out
             </button>
           </nav>
@@ -167,7 +167,7 @@ const Hub = () => {
 
         {/* main column */}
         <div className="flex-1 min-w-0 flex flex-col gap-3 p-2 md:p-0">
-          <header className="bg-[#f3f4f4] rounded-[14px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-3">
+          <header className="bg-white border border-black/10 rounded-[14px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="w-7 h-7 rounded-full bg-gradient-to-br from-magenta to-plum text-white flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">{initialsOf(me.user.name)}</span>
               <div className="leading-tight">
@@ -177,7 +177,7 @@ const Hub = () => {
             </div>
             <span className="hidden sm:inline-flex rounded-full bg-white px-2.5 py-0.5 text-[10px] text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>
           </header>
-          <main className="hub-panel flex-1 bg-[#f3f4f4] rounded-[18px] px-3 md:px-4 py-3 md:py-4 min-w-0">
+          <main className="hub-panel flex-1 bg-transparent rounded-[18px] px-3 md:px-4 py-3 md:py-4 min-w-0">
             {view.name === "home" && <Home me={me} onOpen={(id, tab) => setView({ name: "project", id, tab })} onAll={() => setView({ name: "projects" })} onReports={() => setView({ name: "reports" })} onPeople={() => setView({ name: "people" })} onTeam={() => setView({ name: "team" })} />}
             {view.name === "projects" && <Projects me={me} onOpen={(id) => setView({ name: "project", id })} />}
             {view.name === "project" && <ProjectPage key={`${view.id}-${view.tab ?? ""}`} id={view.id} initialTab={view.tab} me={me} onHome={() => setView({ name: "home" })} onProjects={() => setView({ name: "projects" })} />}
