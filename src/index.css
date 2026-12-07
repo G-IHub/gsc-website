@@ -274,3 +274,29 @@ h2 {
 .hub-root .hub-panel .text-xl { font-size: 13px; }
 /* dashboard and workspace: cards in the same row share one height */
 .hub-root .hub-two > section, .hub-root .hub-two > div > section { height: 100%; }
+
+/* ---------- Omicsboard skin (hub and client portal) ----------
+   Same look as the Omicsboard apps: warm page, navy sidebar, orange accent, Inter.
+   The token overrides are scoped to .hub-root, so the public website keeps its own colours. */
+.hub-root {
+  --color-plum: #0f172a;
+  --color-plum-soft: #1e293b;
+  --color-magenta: #f97316;
+  --color-magenta-dark: #c2410c;
+  --color-magenta-tint: #fff7ed;
+  --color-lime: #d1fae5;
+  --color-mist: #fafaf7;
+  --color-paper: #fafaf7;
+  --color-ink: #0a0a0a;
+  --color-muted: #64748b;
+}
+.hub-root, .hub-root h1, .hub-root h2, .hub-root h3, .hub-root .font-journal {
+  font-family: "Inter", system-ui, sans-serif;
+}
+.hub-root h1 { font-weight: 600; }
+/* primary buttons and progress bars are orange, with dark text so they stay readable */
+.hub-root .bg-plum { background-color: #f97316; }
+.hub-root .hover\:bg-plum-soft:hover { background-color: #ea580c; }
+.hub-root .bg-plum.text-white, .hub-root .bg-magenta.text-white { color: #1a1005; }
+.hub-root .hub-panel section.rounded-3xl { border-color: rgba(0, 0, 0, 0.1); box-shadow: none; }
+.hub-root [role="tab"][aria-selected="true"] { border-color: #f97316; }

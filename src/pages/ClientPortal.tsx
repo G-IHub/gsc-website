@@ -60,8 +60,8 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
   return (
     <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-[22px] p-7 shadow-xl shadow-plum/5 space-y-3">
       <div className="flex items-center gap-2.5 mb-2">
-        <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-plum to-plum-soft text-lime flex items-center justify-center text-sm font-bold" aria-hidden="true">G</span>
-        <div><p className="text-[15px] font-semibold text-plum leading-tight">Genomac Services &amp; Consult</p><p className="text-[11px] text-muted">Client portal</p></div>
+        <img src="/os-wordmark.png" alt="Omicsboard" className="h-7 w-auto" />
+        <div><p className="text-[10px] font-semibold tracking-widest uppercase text-magenta-dark leading-tight">Research</p><p className="text-[11px] text-muted">Delivered with Genomac Services &amp; Consult</p></div>
       </div>
       <h1 className="text-[20px] text-ink">Sign in to your project</h1>
       <input className={input} type="email" autoComplete="username" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
@@ -138,15 +138,15 @@ const ProjectView = ({ id, onBack, showBack }: { id: number; onBack: () => void;
   return (
     <div className="space-y-3">
       {showBack && <button onClick={onBack} className="inline-flex items-center gap-1.5 text-[12px] text-muted hover:text-plum"><ArrowLeft size={14} /> All my projects</button>}
-      <section className="relative overflow-hidden rounded-[18px] bg-gradient-to-br from-plum via-plum-soft to-plum text-white p-5">
+      <section className="relative overflow-hidden rounded-[18px] bg-white border border-black/10 p-5">
         <svg className="absolute -right-16 -bottom-20 opacity-20" width="260" height="260" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="80" fill="none" stroke="#cde24a" strokeWidth="1.5"/><circle cx="110" cy="110" r="105" fill="none" stroke="#b241b7" strokeWidth="1.5"/></svg>
-        <p className="relative text-[11px] text-lime tracking-wide">{d.project.ref}</p>
-        <h1 className="relative !text-white !text-[22px] mt-1">{d.project.title}</h1>
-        <p className="relative text-[12px] text-white/80 mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
+        <p className="relative text-[11px] text-magenta-dark font-semibold tracking-wide">{d.project.ref}</p>
+        <h1 className="relative !text-[22px] mt-1">{d.project.title}</h1>
+        <p className="relative text-[12px] text-muted mt-1">Current stage: {d.project.stage || "getting started"}{d.project.target_date ? ` · target delivery ${day(d.project.target_date)}` : ""}</p>
         <div className="relative mt-4 max-w-md">
-          <div className="flex justify-between text-[11px] text-white/80"><span>{done} of {total} steps complete</span><span>{Math.round((done / total) * 100)}%</span></div>
-          <div className="h-2 bg-white/20 rounded-full overflow-hidden mt-1.5"><i className="block h-full bg-lime" style={{ width: `${(done / total) * 100}%` }} /></div>
-          {next && <p className="text-[11px] text-white/80 mt-1.5">Next: {next.name}</p>}
+          <div className="flex justify-between text-[11px] text-muted"><span>{done} of {total} steps complete</span><span>{Math.round((done / total) * 100)}%</span></div>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden mt-1.5"><i className="block h-full bg-plum" style={{ width: `${(done / total) * 100}%` }} /></div>
+          {next && <p className="text-[11px] text-muted mt-1.5">Next: {next.name}</p>}
         </div>
       </section>
 
@@ -242,30 +242,30 @@ const ClientPortal = () => {
     setOpen(null);
   };
 
-  if (me === "loading") return <div className="hub-root min-h-screen bg-[#e9ebec]" />;
+  if (me === "loading") return <div className="hub-root min-h-screen bg-[#FAFAF7]" />;
   if (me === "off" || me === null) {
     return (
-      <div className="hub-root min-h-screen bg-[#e9ebec] flex items-center justify-center p-4">
+      <div className="hub-root min-h-screen bg-[#FAFAF7] flex items-center justify-center p-4">
         {me === "off" ? <p className="text-muted text-center text-[13px]">The client portal is not open yet.</p> : <SignIn onDone={load} />}
       </div>
     );
   }
 
   return (
-    <div className="hub-root min-h-screen bg-[#e9ebec] p-0 md:p-3">
-      <div className="md:rounded-[28px] bg-white md:p-3 min-h-screen md:min-h-[calc(100vh-24px)] flex flex-col gap-3">
-        <header className="bg-[#f3f4f4] rounded-[18px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div className="hub-root min-h-screen bg-[#FAFAF7] p-0 md:p-3">
+      <div className="md:rounded-[28px] bg-[#FAFAF7] md:p-3 min-h-screen md:min-h-[calc(100vh-24px)] flex flex-col gap-3">
+        <header className="bg-[#0f172a] rounded-[18px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-plum to-plum-soft text-lime flex items-center justify-center text-xs font-bold" aria-hidden="true">G</span>
-            <div className="leading-tight"><p className="text-[13px] font-semibold text-plum">Genomac Services &amp; Consult</p><p className="text-[10px] text-muted">Client portal</p></div>
+            <div className="bg-white rounded-lg px-2.5 py-1.5"><img src="/os-wordmark.png" alt="Omicsboard" className="h-5 w-auto" /></div>
+            <div className="leading-tight"><p className="text-[10px] font-semibold tracking-widest uppercase text-orange-300">Research</p><p className="text-[10px] text-slate-400">Delivered with Genomac Services &amp; Consult</p></div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-right leading-tight"><p className="text-[12px] text-ink">{me.name}</p><p className="text-[10px] text-muted">{me.organization || me.email}</p></div>
-            <button onClick={() => setPwOpen(true)} className="text-[12px] text-muted hover:text-plum">Password</button>
-            <button onClick={signOut} className="inline-flex items-center gap-1 text-[12px] text-muted hover:text-plum"><LogOut size={14} /> Sign out</button>
+            <div className="text-right leading-tight"><p className="text-[12px] text-white">{me.name}</p><p className="text-[10px] text-slate-400">{me.organization || me.email}</p></div>
+            <button onClick={() => setPwOpen(true)} className="text-[12px] text-slate-300 hover:text-white">Password</button>
+            <button onClick={signOut} className="inline-flex items-center gap-1 text-[12px] text-slate-300 hover:text-white"><LogOut size={14} /> Sign out</button>
           </div>
         </header>
-        <main className="flex-1 bg-[#f3f4f4] rounded-[22px] px-3 md:px-5 py-4 md:py-5">
+        <main className="flex-1 bg-transparent rounded-[22px] px-3 md:px-5 py-4 md:py-5">
           {open !== null ? (
             <ProjectView id={open} onBack={() => setOpen(null)} showBack={(projects?.length ?? 0) > 1} />
           ) : (
