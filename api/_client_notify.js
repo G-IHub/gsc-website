@@ -85,6 +85,26 @@ export function makeNotifier(store, env = {}) {
   };
 }
 
+// Invitation / password reset email to a client. Unlike the alerts this carries the one-time password, because it is
+// how the client gets in. Returns true when an email was handed to the mail service.
+export async function sendClientInvite(env, { to, name, project, tempPassword = null, reset = false }) {
+  try {
+    if (String(env.CLIENT_EMAILS ?? "") === "0" || (!emailConfigured(env) && !env.__sendMail)) return false;
+    const lines = [`Hello ${name || ""}`.trim() + ",", ""];
+    if (reset) lines.push("Your sign-in for the Genomac client portal was reset.");
+    else lines.push(`You now have access to project ${project.ref} in the Genomac client portal, where you can message your team, follow progress and sign documents.`);
+    lines.push("", `Sign in here: ${SITE}/client`, `Email: ${to}`);
+    if (tempPassword) lines.push(`One-time password: ${tempPassword}`, "", "Please change this password after you sign in (use Password in the left menu).");
+    else lines.push("", "Use the password you already have. If you forgot it, ask your project lead to send you a new one.");
+    lines.push("", "Genomac Services & Consult");
+    await deliver(env, { to, subject: reset ? "Your Genomac portal sign-in was reset" : `You have been invited to project ${project.ref}`, text: lines.join("\n") });
+    return true;
+  } catch (err) {
+    console.error("Client invite email failed:", err?.message);
+    return false;
+  }
+}
+
 // Who to tell on the team: the project's lead(s); for a countersignature, management
 export async function teamRecipients(store, projectId, { management = false } = {}) {
   if (management) return (await store.listUsers()).filter((u) => u.active && u.role === "management").map((u) => ({ email: u.email, name: u.name }));
