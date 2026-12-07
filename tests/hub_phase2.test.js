@@ -40,7 +40,8 @@ test("milestones: the 14 standard steps appear once and carry no money", async (
   assert.equal(r.status, 200);
   assert.equal(r.body.milestones.length, 14);
   assert.deepEqual(r.body.milestones.map((m) => m.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-  assert.ok(r.body.milestones.every((m) => m.canEdit === false && m.planned === null && m.done === null));
+  // a supporting researcher may update only the steps owned by their own role
+  assert.ok(r.body.milestones.every((m) => m.canEdit === (m.owner === "Supporting researcher") && m.planned === null && m.done === null));
   assert.ok(!/987654|"fee"|"paid"/.test(JSON.stringify(r.body)));
   assert.equal((await get("memE", "milestones", { id: proj.P1 })).body.milestones.length, 14); // not duplicated
   assert.equal((await get("memE", "milestones", { id: proj.P3 })).status, 404); // not their project
@@ -53,6 +54,10 @@ test("milestones: the 14 standard steps appear once and carry no money", async (
 test("milestones: who can change them", async () => {
   const u = (as, b, pid = proj.P1) => post(as, "milestone-update", { project_id: pid, ...b });
   assert.equal((await u("memE", { n: 1, status: "done" })).status, 403);
+  assert.equal((await u("memE", { n: 5, status: "in_progress" })).status, 200); // owned by their role
+  assert.equal((await u("memE", { n: 5, planned: "2026-12-01" })).status, 403); // status only, not dates
+  assert.equal((await u("memE", { n: 5, status: "not_started" })).status, 200);
+  assert.equal((await u("memE", { n: 4, status: "done" })).status, 403); // lead-owned step
   assert.equal((await u("coord", { n: 1, status: "done" })).status, 403);
   assert.equal((await u("dir", { n: 3, status: "done" })).status, 403);
   assert.equal((await u("lead", { n: 1, status: "done" })).status, 200);
