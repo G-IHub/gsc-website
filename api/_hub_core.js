@@ -21,6 +21,13 @@ import { CLEARANCE_ITEMS, COMMITMENT_FEE, PAYMENT_ROW_STATUSES, RETIRED_LIBRARY,
 //   - Client name and contact are shown only to roles in CLIENT_ROLES, and only on projects they can see.
 //   - Every refusal, money read and membership change is written to the access log.
 
+// Does a person's role on the project match who owns a standard step? ("Supporting researcher" owns step 5, 7, 8...)
+const ownsStep = (owner, projectRole) => {
+  const o = String(owner || "").toLowerCase();
+  const r = String(projectRole || "").toLowerCase().trim();
+  return r.length >= 4 && (o.includes(r) || r.includes(o)) && o !== "lead" && o !== "finance";
+};
+
 export const ROLES = ["management", "finance", "director", "lead", "member", "coordinator"];
 export const MONEY_ROLES = ["management", "finance"];
 export const SEE_ALL_ROLES = ["management", "finance"];
@@ -366,8 +373,9 @@ export async function handleHub(req, store, env = {}) {
       rows = await store.listMilestones(p.id);
     }
     const mayEdit = user.role === "management" || (user.role === "lead" && memberIds.has(p.id));
+    const myRole = memberIds.has(p.id) ? String((await store.listMembers(p.id)).find((x) => x.user_id === user.id)?.project_role || "") : "";
     return out(200, {
-      milestones: rows.map((m) => ({ ...m, canEdit: mayEdit || (user.role === "finance" && m.owner === "Finance") })),
+      milestones: rows.map((m) => ({ ...m, canEdit: mayEdit || (user.role === "finance" && m.owner === "Finance") || ownsStep(m.owner, myRole), ownerOnly: !mayEdit && !(user.role === "finance" && m.owner === "Finance") && ownsStep(m.owner, myRole) })),
     });
   }
 
@@ -378,7 +386,10 @@ export async function handleHub(req, store, env = {}) {
     const row = Number.isInteger(n) ? (await store.listMilestones(p.id)).find((m) => m.n === n) : null;
     if (!row) return out(404, { error: "Not found" });
     const mayEdit = user.role === "management" || (user.role === "lead" && memberIds.has(p.id));
-    if (!(mayEdit || (user.role === "finance" && row.owner === "Finance"))) return deny("update milestone", { project: p.id, n });
+    const myRole = memberIds.has(p.id) ? String((await store.listMembers(p.id)).find((x) => x.user_id === user.id)?.project_role || "") : "";
+    const fullEdit = mayEdit || (user.role === "finance" && row.owner === "Finance");
+    // a team member may start or finish the steps owned by their own role on this project, nothing else
+    if (!fullEdit && !(ownsStep(row.owner, myRole) && body.status !== undefined && body.planned === undefined && body.signed === undefined)) return deny("update milestone", { project: p.id, n });
     const patch = {};
     if (body.status !== undefined) {
       if (!MILESTONE_STATUSES.includes(body.status)) return out(400, { error: "Bad status" });

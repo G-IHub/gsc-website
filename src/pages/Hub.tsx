@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, ChartColumn, FolderOpen, House, KeyRound, LogOut, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, ChartColumn, MessageSquare, FolderOpen, House, KeyRound, LogOut, ShieldCheck, UserCog, Users, type LucideIcon } from "lucide-react";
 import { Btn, Field, inputClass } from "../admin/ui";
 import { ROLE_LABEL, errorText, hub, type Me } from "../hub/hubApi";
 import ProjectList from "../hub/ProjectList";
@@ -12,11 +12,13 @@ import People from "../hub/People";
 import AccessLog from "../hub/AccessLog";
 import Account from "../hub/Account";
 import ClientAccess from "../hub/ClientAccess";
+import MessagesPage from "../hub/MessagesPage";
+import { loadInbox } from "../hub/inbox";
 
 // Genomac Research Hub: private, staff only. Not linked anywhere on the site and kept out of search results.
 // Every call goes to /api/hub, which decides what each person may see; this page only shows what comes back.
 
-type View = { name: "home" | "projects" | "admin" | "clients" | "library" | "reports" | "team" | "people" | "log" | "account" } | { name: "project"; id: number; tab?: string };
+type View = { name: "home" | "projects" | "messages" | "admin" | "clients" | "library" | "reports" | "team" | "people" | "log" | "account" } | { name: "project"; id: number; tab?: string } | { name: "messages"; id?: number };
 
 const SignIn = ({ onDone }: { onDone: () => void }) => {
   const [email, setEmail] = useState("");
@@ -63,6 +65,7 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
 const Hub = () => {
   const [me, setMe] = useState<Me | null | "loading" | "off">("loading");
   const [view, setView] = useState<View>({ name: "home" });
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     document.title = "Research Hub — GSC";
@@ -82,6 +85,19 @@ const Hub = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
+
+  const meId = me !== "loading" && me !== "off" && me ? me.user.id : null;
+  const refreshUnread = useCallback(async () => {
+    if (meId === null) return;
+    const l = await loadInbox(meId);
+    setUnread(l.reduce((n, c) => n + c.unread, 0));
+  }, [meId]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refreshUnread();
+    const t = setInterval(refreshUnread, 60000);
+    return () => clearInterval(t);
+  }, [refreshUnread]);
 
   const signOut = async () => {
     await hub("logout", { method: "POST" });
@@ -113,6 +129,7 @@ const Hub = () => {
     { key: "home", label: "Home", icon: House, go: { name: "home" } },
     { key: "projects", label: limited ? "My projects" : "Projects", icon: FolderOpen, go: { name: "projects" } },
     ...(isMgmt ? ([{ key: "people", label: "People", icon: UserCog, go: { name: "people" } }] as Item[]) : []),
+    { key: "messages", label: "Messages", icon: MessageSquare, go: { name: "messages" } },
     { key: "library", label: "Resource library", icon: BookOpen, go: { name: "library" } },
     { key: "account", label: "My account", icon: KeyRound, go: { name: "account" } },
   ];
@@ -130,6 +147,7 @@ const Hub = () => {
       className={`hub-nav w-full flex items-center gap-[10.5px] min-h-[35px] px-[10.5px] py-[7px] rounded-[8.5px] text-left whitespace-nowrap font-medium transition-colors ${section === it.key ? "bg-[#f97316] text-white shadow-md" : "text-white/80 hover:text-white hover:bg-white/10"}`}
     >
       <it.icon size={14} strokeWidth={1.8} aria-hidden="true" /> {it.label}
+      {it.key === "messages" && unread > 0 && <span className={`ml-auto rounded-full px-[7px] text-[10.5px] font-semibold ${section === "messages" ? "bg-white text-[#c2410c]" : "bg-[#f97316] text-white"}`}>{unread}</span>}
     </button>
   );
   const initialsOf = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
@@ -174,7 +192,8 @@ const Hub = () => {
             {view.name === "clients" && !limited && <ClientAccess />}
             {view.name === "home" && <Home me={me} onOpen={(id, tab) => setView({ name: "project", id, tab })} onAll={() => setView({ name: "projects" })} onReports={() => setView({ name: "reports" })} onPeople={() => setView({ name: "people" })} onTeam={() => setView({ name: "team" })} />}
             {view.name === "projects" && <ProjectList me={me} onOpen={(id) => setView({ name: "project", id })} />}
-            {view.name === "project" && <ProjectRoom key={`${view.id}-${view.tab ?? ""}`} id={view.id} me={me} onProjects={() => setView({ name: "projects" })} initialOpenUpdate={view.tab === "updates"} />}
+            {view.name === "project" && <ProjectRoom key={`${view.id}-${view.tab ?? ""}`} id={view.id} me={me} onProjects={() => setView({ name: "projects" })} initialOpenUpdate={view.tab === "updates"} onMessages={(id) => setView({ name: "messages", id })} />}
+            {view.name === "messages" && <MessagesPage key={view.id ?? "all"} me={me} initialId={view.id} onOpenProject={(id) => setView({ name: "project", id })} onSeen={refreshUnread} />}
             {view.name === "library" && <Library />}
             {view.name === "reports" && !limited && <Reports me={me} />}
             {view.name === "team" && !limited && <Team me={me} />}
