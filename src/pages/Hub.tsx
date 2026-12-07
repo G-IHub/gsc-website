@@ -62,7 +62,7 @@ const SignIn = ({ onDone }: { onDone: () => void }) => {
 
 const Hub = () => {
   const [me, setMe] = useState<Me | null | "loading" | "off">("loading");
-  const [view, setView] = useState<View>({ name: "projects" });
+  const [view, setView] = useState<View>({ name: "home" });
 
   useEffect(() => {
     document.title = "Research Hub — GSC";
@@ -86,7 +86,7 @@ const Hub = () => {
   const signOut = async () => {
     await hub("logout", { method: "POST" });
     setMe(null);
-    setView({ name: "projects" });
+    setView({ name: "home" });
   };
 
   if (me === "loading") return <div className="hub-root min-h-screen bg-mist" />;
@@ -110,13 +110,13 @@ const Hub = () => {
   type Item = { key: string; label: string; icon: LucideIcon; go?: View; soon?: boolean };
   // Simple menu: Projects, People (management), My account. Everything else sits behind one Admin link.
   const main: Item[] = [
+    { key: "home", label: "Home", icon: House, go: { name: "home" } },
     { key: "projects", label: limited ? "My projects" : "Projects", icon: FolderOpen, go: { name: "projects" } },
     ...(isMgmt ? ([{ key: "people", label: "People", icon: UserCog, go: { name: "people" } }] as Item[]) : []),
     { key: "account", label: "My account", icon: KeyRound, go: { name: "account" } },
   ];
-  const inAdmin = ["clients", "home", "library", "reports", "team", "log"].includes(section);
+  const inAdmin = ["clients", "library", "reports", "team", "log"].includes(section);
   const adminNav: { label: string; key: string; icon: LucideIcon; go: View; show: boolean }[] = [
-    { label: "Dashboard", key: "home", icon: House, go: { name: "home" }, show: true },
     { label: "Client access", key: "clients", icon: KeyRound, go: { name: "clients" }, show: !limited },
     { label: "Reports and KPIs", key: "reports", icon: ChartColumn, go: { name: "reports" }, show: !limited },
     { label: "Resource library", key: "library", icon: BookOpen, go: { name: "library" }, show: true },
@@ -147,7 +147,7 @@ const Hub = () => {
             </div>
           </div>
           <div className="flex rounded-[8.5px] bg-white/10 p-0.5" role="group" aria-label="View">
-            {([["Projects", false, { name: "projects" }], ["Admin", true, { name: "home" }]] as [string, boolean, View][]).map(([label, isAdm, go]) => (
+            {([["Projects", false, { name: "home" }], ["Admin", true, { name: limited ? "library" : "clients" }]] as [string, boolean, View][]).map(([label, isAdm, go]) => (
               <button key={label} onClick={() => setView(go)} aria-pressed={inAdmin === isAdm} className={`flex-1 min-h-[30px] rounded-[7px] text-[12px] font-medium ${inAdmin === isAdm ? "bg-white text-[#0f172a] shadow-sm" : "text-white/80 hover:text-white"}`}>{label}</button>
             ))}
           </div>
